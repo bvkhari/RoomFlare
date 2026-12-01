@@ -26,6 +26,8 @@ app.use('/api', (request, response) => response.status(404).json({ error: 'Page 
 app.use((error, request, response, next) => {
     const status = error.status || 500;
     if (status === 500) console.error(error.message);
-    response.status(status).json({ error: status >= 500 ? 'Could not complete the request.' : error.message });
+    response
+        .status(status)
+        .json({ error: status >= 500 ? 'Could not complete the request.' : error.message });
 });
 export default app;

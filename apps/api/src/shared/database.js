@@ -7,5 +7,5 @@ export const database = new pg.Pool({
     connectionString: url.toString(),
     ssl: { ca: readFileSync(new URL('./supabase-ca.crt', import.meta.url), 'utf8') },
     max: 3,
-    connectionTimeoutMillis: 10000
+    connectionTimeoutMillis: 10000,
 });

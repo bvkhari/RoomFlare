@@ -5,5 +5,7 @@ insert into roomflare.listings (id, title, area, campus, transit, rent, image, r
 (4, 'The Garden Residence', 'Subang Jaya', 'Taylor’s University', 'USJ 7 LRT', 720, '/rooms/garden.jpg', 'Private room', 'Clean the kitchen after use.'),
 (5, 'Palm Court Twin', 'Bandar Sunway', 'Sunway University', 'SunMed BRT', 480, '/rooms/courtyard.jpg', 'Shared room', 'Quiet hours after 10 pm.'),
 (6, 'Parkside Room', 'Subang Jaya', 'INTI International College', 'SS15 LRT', 690, '/rooms/park.jpg', 'Private room', 'No smoking indoors.')
-on conflict (id) do nothing;
-select setval(pg_get_serial_sequence('roomflare.listings', 'id'), (select max(id) from roomflare.listings));
+on conflict (id) do update set
+    title=excluded.title, area=excluded.area, campus=excluded.campus, transit=excluded.transit,
+    rent=excluded.rent, image=excluded.image, room_type=excluded.room_type, rules=excluded.rules, published=true;
+select setval(pg_get_serial_sequence('roomflare.listings', 'id'), greatest((select max(id) from roomflare.listings), (select last_value from roomflare.listings_id_seq)));

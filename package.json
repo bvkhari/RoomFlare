@@ -9,7 +9,10 @@
     "dev": "node --env-file=.env scripts/dev.js",
     "build": "vite build",
     "test": "node --test",
-    "start": "node --env-file=.env apps/api/server.js"
+    "start": "node --env-file=.env apps/api/server.js",
+    "reset:demo": "node --env-file=.env scripts/reset-demo.js",
+    "seed:accounts": "node --env-file=.env scripts/seed-accounts.js",
+    "test:journey": "node --env-file=.env scripts/check-journey.js"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.120.0",

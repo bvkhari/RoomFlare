@@ -20,9 +20,30 @@ import Viewings from './features/viewings/Viewings.jsx';
 import Review from './features/verification/Review.jsx';
 
 function App() {
-    return <BrowserRouter><Routes><Route element={<Layout/>}>
-        <Route path="/" element={<Explore/>}/>
-        <Route path="*" element={<main className="shell panel"><h1>Page not found</h1><Link to="/">Explore rooms</Link></main>}/>
-    <Route path="/listing/:id" element={<RoomDetails />} /><Route path="/account" element={<Account />} /><Route path="/manage" element={<Manage />} /><Route path="/saved" element={<Saved />} /><Route path="/inbox/:id?" element={<Inbox />} /><Route path="/viewings" element={<Viewings />} /><Route path="/review" element={<Review />} /></Route></Routes></BrowserRouter>;
+    return (
+        <BrowserRouter>
+            <Routes>
+                <Route element={<Layout />}>
+                    <Route path="/" element={<Explore />} />
+                    <Route
+                        path="*"
+                        element={
+                            <main className="shell panel">
+                                <h1>Page not found</h1>
+                                <Link to="/">Explore rooms</Link>
+                            </main>
+                        }
+                    />
+                    <Route path="/listing/:id" element={<RoomDetails />} />
+                    <Route path="/account" element={<Account />} />
+                    <Route path="/manage" element={<Manage />} />
+                    <Route path="/saved" element={<Saved />} />
+                    <Route path="/inbox/:id?" element={<Inbox />} />
+                    <Route path="/viewings" element={<Viewings />} />
+                    <Route path="/review" element={<Review />} />
+                </Route>
+            </Routes>
+        </BrowserRouter>
+    );
 }
-createRoot(document.getElementById('root')).render(<App/>);
+createRoot(document.getElementById('root')).render(<App />);
