@@ -9,10 +9,12 @@ import RoomDetails from './features/listings/RoomDetails.jsx';
 
 import Account from './features/accounts/Account.jsx';
 
+import Manage from './features/listings/Manage.jsx';
+
 function App() {
     return <BrowserRouter><Routes><Route element={<Layout/>}>
         <Route path="/" element={<Explore/>}/>
         <Route path="*" element={<main className="shell panel"><h1>Page not found</h1><Link to="/">Explore rooms</Link></main>}/>
-    <Route path="/listing/:id" element={<RoomDetails />} /><Route path="/account" element={<Account />} /></Route></Routes></BrowserRouter>;
+    <Route path="/listing/:id" element={<RoomDetails />} /><Route path="/account" element={<Account />} /><Route path="/manage" element={<Manage />} /></Route></Routes></BrowserRouter>;
 }
 createRoot(document.getElementById('root')).render(<App/>);
