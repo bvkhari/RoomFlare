@@ -17,6 +17,7 @@ export default function RoomDetails() {
         <section className="panel stack"><p className="muted">{room.area} · {room.room_type}</p><h1>{room.title}</h1>
         <p className="price">RM {room.rent}<span> / month</span></p>
         <p className="actions"><GraduationCap size={18}/>{room.campus}</p><p className="actions"><TrainFront size={18}/>{room.transit}</p>
+        <p>FlareVerified · {room.checked_at ? 'Documents checked':'Pending'} · {room.landlord} (simulation)</p>
         <h3>House rules</h3><p>{room.rules}</p>{currentUser()?.role === 'tenant' && <div className="actions"><Enquire id={room.id}/><SaveRoom id={room.id}/></div>}</section></div>
         {currentUser()?.role === 'tenant' && <RequestViewing id={room.id}/>}
     </main>;
