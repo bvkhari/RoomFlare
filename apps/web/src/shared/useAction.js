@@ -7,8 +7,13 @@ export function useAction() {
         if (busy) return;
         setBusy(true);
         setError('');
-        try { await callback(); } catch (error) { setError(error.message); }
-        finally { setBusy(false); }
+        try {
+            await callback();
+        } catch (error) {
+            setError(error.message);
+        } finally {
+            setBusy(false);
+        }
     }
-    return {busy, error, act};
+    return { busy, error, act };
 }
