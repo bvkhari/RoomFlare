@@ -1,0 +1,40 @@
+import { Router } from 'express';
+import { database } from '../../shared/database.js';
+import { signedIn, requireRole } from '../../shared/auth.js';
+
+const router = Router();
+router.use(signedIn);
+const memberRooms = `select c.*, l.title, p.name as tenant, owner.name as landlord
+    from roomflare.conversations c join roomflare.listings l on l.id=c.listing_id
+    join roomflare.profiles p on p.id=c.tenant_id join roomflare.profiles owner on owner.id=l.owner_id
+    where $1 in (c.tenant_id,l.owner_id)`;
+router.get('/', async (request, response) => {
+    const {rows} = await database.query(memberRooms + ' order by c.id desc', [request.user.id]);
+    response.json(rows);
+});
+router.post('/', requireRole('tenant'), async (request, response) => {
+    const {rows} = await database.query(`insert into roomflare.conversations (listing_id, tenant_id)
+        select id, $1 from roomflare.listings where id=$2 and published and owner_id is not null
+        on conflict (listing_id,tenant_id) do update set listing_id=excluded.listing_id returning id`,
+        [request.user.id, request.body.listingId]);
+    if (!rows.length) return response.status(404).json({error:'Room unavailable.'});
+    response.json(rows[0]);
+});
+router.use('/:id', async (request, response, next) => {
+    const {rows} = await database.query(memberRooms + ' and c.id=$2', [request.user.id,request.params.id]);
+    if (!rows.length) return response.status(404).json({error:'Conversation not found.'});
+    request.conversation = rows[0];
+    next();
+});
+router.get('/:id', async (request, response) => {
+    const {rows} = await database.query(`select m.*, p.name from roomflare.messages m join roomflare.profiles p
+        on p.id=m.sender_id where conversation_id=$1 order by m.id`, [request.params.id]);
+    response.json({...request.conversation, messages:rows});
+});
+router.post('/:id', async (request, response) => {
+    const body = String(request.body.message || '').trim();
+    if (!body || body.length > 1500) return response.status(400).json({error:'Enter a message of 1–1500 characters.'});
+    await database.query('insert into roomflare.messages (conversation_id,sender_id,body) values ($1,$2,$3)', [request.params.id,request.user.id,body]);
+    response.status(201).json({sent:true});
+});
+export default router;
