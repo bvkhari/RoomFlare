@@ -1,7 +1,10 @@
 import { Router } from 'express';
 import { database } from '../../shared/database.js';
 
+import manage from './manage.js';
+
 const router = Router();
+router.use('/manage', manage);
 router.get('/', async (request, response) => {
     const result = await database.query('select * from roomflare.listings where published order by id');
     response.json(result.rows);
