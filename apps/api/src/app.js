@@ -1,0 +1,13 @@
+import express from 'express';
+import listings from './features/listings/routes.js';
+
+const app = express();
+app.use(express.json({ limit: '32kb' }));
+app.use('/api/listings', listings);
+app.use('/api', (request, response) => response.status(404).json({ error: 'Page not found.' }));
+app.use((error, request, response, next) => {
+    const status = error.status || 500;
+    if (status === 500) console.error(error.message);
+    response.status(status).json({ error: status >= 500 ? 'Could not complete the request.' : error.message });
+});
+export default app;
