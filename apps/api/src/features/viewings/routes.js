@@ -26,4 +26,15 @@ router.post('/:id/confirm', requireRole('landlord'), async (request, response) =
     if (!rows.length) return response.status(409).json({error:'No pending viewing to confirm.'});
     response.json(rows[0]);
 });
+router.get('/review', requireRole('reviewer'), async (request, response) => {
+    const {rows} = await database.query(`select v.id,l.title,p.name as tenant,v.scheduled_at from roomflare.viewings v
+        join roomflare.listings l on l.id=v.listing_id join roomflare.profiles p on p.id=v.tenant_id
+        where v.status='confirmed' order by v.scheduled_at`);
+    response.json(rows);
+});
+router.post('/:id/complete', requireRole('reviewer'), async (request, response) => {
+    const {rows} = await database.query("update roomflare.viewings set status='completed',completed_at=now() where id=$1 and status='confirmed' returning *", [request.params.id]);
+    if (!rows.length) return response.status(409).json({error:'Confirm the viewing before completing it.'});
+    response.json(rows[0]);
+});
 export default router;
