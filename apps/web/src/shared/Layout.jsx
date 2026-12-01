@@ -7,6 +7,6 @@ import { currentUser } from '../features/accounts/session.js';
 export default function Layout() {
     return <><header className="topbar"><div className="shell nav">
         <Link className="brand" to="/"><span className="brand-icon"><House size={21} strokeWidth={2.5}/></span>Room<span>Flare</span></Link>
-        <nav aria-label="Main navigation"><Link to="/"><Compass size={17}/> Explore</Link>{currentUser()?.role === 'landlord' && <Link to="/manage">My listings</Link>}<Link className="button" to="/account">{currentUser()?.name || "Demo sign in"}</Link></nav>
+        <nav aria-label="Main navigation"><Link to="/"><Compass size={17}/> Explore</Link>{currentUser()?.role === 'landlord' && <Link to="/manage">My listings</Link>}{currentUser()?.role === 'tenant' && <Link to="/saved">Saved rooms</Link>}<Link className="button" to="/account">{currentUser()?.name || "Demo sign in"}</Link></nav>
     </div></header><Outlet/><footer className="shell">RoomFlare · Klang Valley, Malaysia</footer></>;
 }
