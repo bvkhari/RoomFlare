@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, GraduationCap, TrainFront } from 'lucide-react';
 import { useLoad } from '../../shared/useLoad.js';
 
+import SafeBook from '../bookings/SafeBook.jsx';
 import RequestViewing from '../viewings/RequestViewing.jsx';
 import Enquire from '../messaging/Enquire.jsx';
 import SaveRoom from '../shortlists/SaveRoom.jsx';
@@ -19,6 +20,6 @@ export default function RoomDetails() {
         <p className="actions"><GraduationCap size={18}/>{room.campus}</p><p className="actions"><TrainFront size={18}/>{room.transit}</p>
         <p>FlareVerified · {room.checked_at ? 'Documents checked':'Pending'} · {room.landlord} (simulation)</p>
         <h3>House rules</h3><p>{room.rules}</p>{currentUser()?.role === 'tenant' && <div className="actions"><Enquire id={room.id}/><SaveRoom id={room.id}/></div>}</section></div>
-        {currentUser()?.role === 'tenant' && <RequestViewing id={room.id}/>}
+        {currentUser()?.role === 'tenant' && <><RequestViewing id={room.id}/><SafeBook id={room.id}/></>}
     </main>;
 }

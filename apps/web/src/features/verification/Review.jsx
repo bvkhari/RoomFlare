@@ -3,6 +3,7 @@ import {api} from '../../shared/api.js';
 import {useLoad} from '../../shared/useLoad.js';
 import {useAction} from '../../shared/useAction.js';
 
+import Disputes from '../bookings/Disputes.jsx';
 import ReviewViewings from '../viewings/ReviewViewings.jsx';
 
 export default function Review() {
@@ -18,6 +19,6 @@ export default function Review() {
         {(error || action.error) && <p role="alert">{error || action.error}</p>}
         {data?.map(owner => <div key={owner.id} className="section-top"><span>{owner.name} · {owner.checked_at ? 'Documents checked':'Pending'}</span>
             {!owner.checked_at && <button disabled={action.busy} onClick={() => action.act(() => check(owner.id))}>Mark documents checked</button>}</div>)}</section>
-        <ReviewViewings/>
+        <ReviewViewings/><Disputes/>
     </main>;
 }
