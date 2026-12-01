@@ -9,6 +9,8 @@ import messaging from './features/messaging/routes.js';
 
 import viewings from './features/viewings/routes.js';
 
+import verification from './features/verification/routes.js';
+
 const app = express();
 app.use(express.json({ limit: '32kb' }));
 app.use('/api/listings', listings);
@@ -16,6 +18,7 @@ app.use('/api/accounts', accounts);
 app.use('/api/shortlists', shortlists);
 app.use('/api/messaging', messaging);
 app.use('/api/viewings', viewings);
+app.use('/api/verification', verification);
 app.use('/api', (request, response) => response.status(404).json({ error: 'Page not found.' }));
 app.use((error, request, response, next) => {
     const status = error.status || 500;

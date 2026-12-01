@@ -12,7 +12,7 @@ router.get('/', async (request, response) => {
 router.get('/:id', async (request, response) => {
     const id = Number(request.params.id);
     if (!Number.isSafeInteger(id)) return response.status(404).json({error: 'Room not found.'});
-    const { rows } = await database.query('select * from roomflare.listings where id = $1 and published', [id]);
+    const { rows } = await database.query('select l.*, p.name as landlord, p.checked_at from roomflare.listings l left join roomflare.profiles p on p.id=l.owner_id where l.id = $1 and l.published', [id]);
     if (!rows.length) return response.status(404).json({error: 'Room not found.'});
     response.json(rows[0]);
 });
