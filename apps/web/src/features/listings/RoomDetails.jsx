@@ -1,0 +1,17 @@
+import React from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { ArrowLeft, GraduationCap, TrainFront } from 'lucide-react';
+import { useLoad } from '../../shared/useLoad.js';
+
+export default function RoomDetails() {
+    const {id} = useParams();
+    const {data: room, error} = useLoad('/listings/' + id);
+    if (!room) return <main className="shell panel">{error || 'Loading room…'} <Link to="/">Explore rooms</Link></main>;
+    return <main className="shell detail"><Link className="back" to="/"><ArrowLeft size={16}/> Explore rooms</Link>
+        <div className="detail-grid"><img className="detail-image" src={room.image} alt={room.title}/>
+        <section className="panel stack"><p className="muted">{room.area} · {room.room_type}</p><h1>{room.title}</h1>
+        <p className="price">RM {room.rent}<span> / month</span></p>
+        <p className="actions"><GraduationCap size={18}/>{room.campus}</p><p className="actions"><TrainFront size={18}/>{room.transit}</p>
+        <h3>House rules</h3><p>{room.rules}</p></section></div>
+    </main>;
+}
