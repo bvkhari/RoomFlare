@@ -1,0 +1,25 @@
+{
+  "name": "roomflare",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "dev": "node --env-file=.env scripts/dev.js",
+    "build": "vite build",
+    "test": "node --test",
+    "start": "node --env-file=.env apps/api/server.js"
+  },
+  "dependencies": {
+    "express": "5.3.0",
+    "lucide-react": "1.85.0",
+    "pg": "8.23.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-router-dom": "7.18.7"
+  },
+  "devDependencies": {
+    "vite": "8.4.0"
+  }
+}
