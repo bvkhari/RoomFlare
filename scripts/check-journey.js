@@ -33,10 +33,10 @@ async function call(alias, method, path, body, expected = 200) {
 async function makeRoom() {
     const room = await call('landlord', 'POST', '/listings/manage', {
         title: 'QA walkthrough',
-        area: 'Sunway',
-        campus: 'Sunway University',
-        transit: 'BRT',
-        rent: 600,
+        area: 'Desa Ilmu, Kota Samarahan',
+        campus: 'UNIMAS East Campus',
+        transit: '5 min walk',
+        rent: 260,
         room_type: 'Private room',
         rules: 'Quiet hours',
         published: true,

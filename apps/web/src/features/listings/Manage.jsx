@@ -16,8 +16,8 @@ const empty = {
 const labels = {
     title: 'Room title',
     area: 'Area',
-    campus: 'Nearest campus',
-    transit: 'Nearest station',
+    campus: 'Nearest UNIMAS campus',
+    transit: 'Getting there (e.g. 5 min walk)',
     rent: 'Monthly rent (RM)',
     rules: 'House rules',
 };
