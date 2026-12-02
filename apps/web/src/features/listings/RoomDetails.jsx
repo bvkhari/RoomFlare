@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, GraduationCap, TrainFront } from 'lucide-react';
+import { ArrowLeft, GraduationCap, Footprints } from 'lucide-react';
 import { useLoad } from '../../shared/useLoad.js';
 
 import SafeBook from '../bookings/SafeBook.jsx';
@@ -39,7 +39,7 @@ export default function RoomDetails() {
                         {room.campus}
                     </p>
                     <p className="actions">
-                        <TrainFront size={18} />
+                        <Footprints size={18} />
                         {room.transit}
                     </p>
                     <p>

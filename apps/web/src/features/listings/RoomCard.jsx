@@ -1,5 +1,5 @@
 import React from 'react';
-import { MapPin, TrainFront, ArrowUpRight } from 'lucide-react';
+import { MapPin, Footprints, ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 export default function RoomCard({ room }) {
@@ -19,7 +19,7 @@ export default function RoomCard({ room }) {
                     <ArrowUpRight size={17} />
                 </Link>
                 <p>
-                    <TrainFront size={14} />
+                    <Footprints size={14} />
                     {room.transit}
                 </p>
                 <div className="price">

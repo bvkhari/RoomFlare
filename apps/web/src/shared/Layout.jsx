@@ -36,7 +36,7 @@ export default function Layout() {
                 </div>
             </header>
             <Outlet />
-            <footer className="shell">RoomFlare · Klang Valley, Malaysia</footer>
+            <footer className="shell">RoomFlare · Desa Ilmu, Kota Samarahan, Sarawak</footer>
         </>
     );
 }

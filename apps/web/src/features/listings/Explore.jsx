@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Compass, GraduationCap, TrainFront, Wallet, Search, MapPin } from 'lucide-react';
+import { Compass, GraduationCap, Footprints, Wallet, Search, MapPin } from 'lucide-react';
 import { useLoad } from '../../shared/useLoad.js';
 import { filterRooms } from './filterRooms.js';
 import RoomCard from './RoomCard.jsx';
@@ -46,14 +46,14 @@ export default function Explore() {
             <section className="hero">
                 <div className="hero-copy">
                     <span className="location">
-                        <MapPin size={14} /> Klang Valley, Malaysia
+                        <MapPin size={14} /> Desa Ilmu, Kota Samarahan
                     </span>
                     <h1>
                         Find a room.
                         <br />
                         <em>Feel at home.</em>
                     </h1>
-                    <p>Explore rooms near your campus and commute.</p>
+                    <p>Find rooms and housemates near UNIMAS that fit your budget.</p>
                 </div>
             </section>
             <form
@@ -72,19 +72,19 @@ export default function Explore() {
                     placeholder="Any campus"
                 />
                 <Filter
-                    label="Transit"
-                    icon={TrainFront}
+                    label="Getting there"
+                    icon={Footprints}
                     value={draft.transit}
                     onChange={(v) => change('transit', v)}
                     choices={options('transit')}
-                    placeholder="Any station"
+                    placeholder="Any distance"
                 />
                 <Filter
                     label="Monthly rent"
                     icon={Wallet}
                     value={draft.budget}
                     onChange={(v) => change('budget', v)}
-                    choices={['500', '700', '900', '1200'].map((v) => [v, 'Up to RM ' + v])}
+                    choices={['200', '250', '300', '400', '500'].map((v) => [v, 'Up to RM ' + v])}
                     placeholder="Any budget"
                 />
                 <button className="primary">
@@ -97,8 +97,8 @@ export default function Explore() {
                     <div>
                         <h2>Explore rooms</h2>
                         <p>
-                            {data ? matches.length + ' rooms' : 'Loading rooms…'} in the Klang
-                            Valley
+                            {data ? matches.length + ' rooms' : 'Loading rooms…'} near
+                            UNIMAS
                         </p>
                     </div>
                     <div className="tabs">
