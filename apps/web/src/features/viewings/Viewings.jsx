@@ -4,6 +4,7 @@ import { api } from '../../shared/api.js';
 import { useLoad } from '../../shared/useLoad.js';
 import { useAction } from '../../shared/useAction.js';
 import { currentUser } from '../accounts/session.js';
+import SafetyNote from '../../shared/SafetyNote.jsx';
 
 export default function Viewings() {
     const [revision, reload] = useState(0);
@@ -16,6 +17,7 @@ export default function Viewings() {
     return (
         <main className="shell results">
             <h1>Viewings</h1>
+            <SafetyNote />
             {(error || action.error) && <p role="alert">{error || action.error}</p>}
             {data?.length === 0 && <p className="panel">No viewing requests yet.</p>}
             {data?.map((item) => (
@@ -24,10 +26,10 @@ export default function Viewings() {
                         <Link to={'/listing/' + item.listing_id}>{item.title}</Link>
                     </h2>
                     <p>
-                        {item.tenant} · {new Date(item.scheduled_at).toLocaleString()} ·{' '}
-                        {item.status}
+                        {item.seeker} visits {item.poster} ·{' '}
+                        {new Date(item.scheduled_at).toLocaleString()} · {item.status}
                     </p>
-                    {currentUser()?.role === 'landlord' && item.status === 'requested' && (
+                    {currentUser()?.id === item.owner_id && item.status === 'requested' && (
                         <div>
                             <button
                                 onClick={() => action.act(() => confirm(item.id))}

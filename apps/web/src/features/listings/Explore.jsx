@@ -1,10 +1,13 @@
 import React, { useState } from 'react';
-import { Compass, GraduationCap, Footprints, Wallet, Search, MapPin } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Compass, GraduationCap, Footprints, Wallet, Search, MapPin, Flame } from 'lucide-react';
 import { useLoad } from '../../shared/useLoad.js';
 import { filterRooms } from './filterRooms.js';
 import RoomCard from './RoomCard.jsx';
+import { kindLabels } from '../../shared/labels.js';
+import { currentUser } from '../accounts/session.js';
 
-const empty = { campus: '', transit: '', budget: '', type: '' };
+const empty = { campus: '', transit: '', budget: '', kind: '' };
 
 function Filter({ label, icon: Icon, value, onChange, choices, placeholder }) {
     return (
@@ -53,14 +56,23 @@ export default function Explore() {
                         <br />
                         <em>Feel at home.</em>
                     </h1>
-                    <p>Find rooms and housemates near UNIMAS that fit your budget.</p>
+                    <p>
+                        Post a Room Flare with your budget, area and move-in date. We show you
+                        only the rooms and housemates that fit.
+                    </p>
+                    <Link
+                        className="button primary hero-button"
+                        to={currentUser() ? '/flare' : '/account'}
+                    >
+                        <Flame size={17} /> Post your Room Flare
+                    </Link>
                 </div>
             </section>
             <form
                 className="searchbar"
                 onSubmit={(e) => {
                     e.preventDefault();
-                    setFilters({ ...draft, type: filters.type });
+                    setFilters({ ...draft, kind: filters.kind });
                 }}
             >
                 <Filter
@@ -89,26 +101,26 @@ export default function Explore() {
                 />
                 <button className="primary">
                     <Search size={17} />
-                    Search rooms
+                    Search
                 </button>
             </form>
             <section className="results">
                 <div className="section-top">
                     <div>
-                        <h2>Explore rooms</h2>
+                        <h2>Explore posts</h2>
                         <p>
-                            {data ? matches.length + ' rooms' : 'Loading rooms…'} near
-                            UNIMAS
+                            {data ? matches.length + ' open posts' : 'Loading posts…'} in Desa
+                            Ilmu. Boosted posts are shown first.
                         </p>
                     </div>
                     <div className="tabs">
-                        {['', 'Private room', 'Studio', 'Shared room'].map((type) => (
+                        {['', 'room', 'sublet', 'housemate'].map((kind) => (
                             <button
-                                className={filters.type === type ? 'selected' : ''}
-                                key={type}
-                                onClick={() => setFilters({ ...filters, type })}
+                                className={filters.kind === kind ? 'selected' : ''}
+                                key={kind}
+                                onClick={() => setFilters({ ...filters, kind })}
                             >
-                                {type || 'All rooms'}
+                                {kindLabels[kind] || 'All posts'}
                             </button>
                         ))}
                     </div>
@@ -122,7 +134,7 @@ export default function Explore() {
                 {data && !matches.length && (
                     <div className="panel">
                         <Compass />
-                        <h3>No matching rooms</h3>
+                        <h3>No posts fit these filters</h3>
                         <button onClick={reset}>Clear filters</button>
                     </div>
                 )}

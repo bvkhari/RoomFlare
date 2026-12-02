@@ -23,6 +23,7 @@ export default function RequestViewing({ id }) {
             }}
         >
             <h2>Arrange a viewing</h2>
+            <p className="muted">You can ask for a viewing once you and the poster have matched.</p>
             <label>
                 Preferred date and time (your local time)
                 <input
