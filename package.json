@@ -15,6 +15,9 @@
     "test:journey": "node --env-file=.env scripts/check-journey.js"
   },
   "dependencies": {
+    "@emotion/react": "11.14.0",
+    "@emotion/styled": "11.14.1",
+    "@mui/material": "9.6.0",
     "@supabase/supabase-js": "2.120.0",
     "express": "5.3.0",
     "lucide-react": "1.85.0",

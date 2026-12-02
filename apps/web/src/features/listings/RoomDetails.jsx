@@ -1,14 +1,30 @@
 import React, { useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link as RouterLink, useParams } from 'react-router-dom';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import Chip from '@mui/material/Chip';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
 import { ArrowLeft, GraduationCap, Footprints, CalendarDays, Users, BadgeCheck } from 'lucide-react';
 import { useLoad } from '../../shared/useLoad.js';
 import { kindLabels, genderLabels, showDate } from '../../shared/labels.js';
 import SafetyNote from '../../shared/SafetyNote.jsx';
+import Page from '../../shared/Page.jsx';
+import Panel from '../../shared/Panel.jsx';
 import RequestViewing from '../viewings/RequestViewing.jsx';
 import Interested from '../matches/Interested.jsx';
 import SaveRoom from '../shortlists/SaveRoom.jsx';
 import ReportPost from '../safety/ReportPost.jsx';
 import { currentUser } from '../accounts/session.js';
+
+function Fact({ icon, children }) {
+    return (
+        <Typography sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
+            {icon}
+            {children}
+        </Typography>
+    );
+}
 
 export default function RoomDetails() {
     const { id } = useParams();
@@ -17,97 +33,96 @@ export default function RoomDetails() {
     const user = currentUser();
     if (!room)
         return (
-            <main className="shell panel">
-                {error || 'Loading post…'} <Link to="/">Explore posts</Link>
-            </main>
+            <Page>
+                <Panel>
+                    <Typography>{error || 'Loading post…'}</Typography>
+                    <div>
+                        <Button component={RouterLink} to="/">
+                            Explore posts
+                        </Button>
+                    </div>
+                </Panel>
+            </Page>
         );
     const mine = user && room.owner_id === user.id;
     const student = user?.role === 'student' && !mine;
     return (
-        <main className="shell detail">
-            <Link className="back" to="/">
-                <ArrowLeft size={16} /> Explore posts
-            </Link>
-            <div className="detail-grid">
-                <img className="detail-image" src={room.image} alt={room.title} />
-                <section className="panel stack">
-                    <p className="muted">
+        <Page>
+            <Button component={RouterLink} to="/" color="secondary" startIcon={<ArrowLeft size={16} />} sx={{ mb: 2 }}>
+                Explore posts
+            </Button>
+            <Box sx={{ display: 'grid', gap: 2.75, gridTemplateColumns: { xs: '1fr', md: '1.3fr 1fr' } }}>
+                <Box
+                    component="img"
+                    src={room.image}
+                    alt={room.title}
+                    sx={{ width: '100%', height: '100%', maxHeight: 460, objectFit: 'cover', borderRadius: 4 }}
+                />
+                <Panel sx={{ my: 0 }}>
+                    <Typography variant="body2" color="text.secondary">
                         {kindLabels[room.kind]} · {room.room_type}
                         {room.boosted && ' · Boosted'}
-                    </p>
-                    <h1>{room.title}</h1>
-                    <p className="price">
+                    </Typography>
+                    <Typography variant="h1">{room.title}</Typography>
+                    <Typography sx={{ fontWeight: 700 }}>
                         RM {room.rent}
-                        <span> / month</span>
-                    </p>
-                    <p className="actions">
-                        <GraduationCap size={18} />
+                        <Typography component="span" variant="body2" color="text.secondary">
+                            {' '}
+                            / month
+                        </Typography>
+                    </Typography>
+                    <Fact icon={<GraduationCap size={18} />}>
                         {room.area}, near {room.campus}
-                    </p>
-                    <p className="actions">
-                        <Footprints size={18} />
-                        {room.transit}
-                    </p>
-                    <p className="actions">
-                        <CalendarDays size={18} />
-                        Free from {showDate(room.available_from)}
-                    </p>
-                    <p className="actions">
-                        <Users size={18} />
-                        {genderLabels[room.gender]}
-                    </p>
-                    <p className="actions">
-                        Posted by {room.poster}
+                    </Fact>
+                    <Fact icon={<Footprints size={18} />}>{room.transit}</Fact>
+                    <Fact icon={<CalendarDays size={18} />}>Free from {showDate(room.available_from)}</Fact>
+                    <Fact icon={<Users size={18} />}>{genderLabels[room.gender]}</Fact>
+                    <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
+                        <Typography>Posted by {room.poster}</Typography>
                         {room.email_confirmed && (
-                            <span className="chip">
-                                <BadgeCheck size={14} /> University email confirmed
-                            </span>
+                            <Chip color="success" variant="outlined" icon={<BadgeCheck size={14} />} label="University email confirmed" />
                         )}
-                    </p>
-                    <p className="muted">
+                    </Stack>
+                    <Typography variant="body2" color="text.secondary">
                         The exact address is shared only after you match and agree to talk.
-                    </p>
+                    </Typography>
                     {!user && (
-                        <Link className="button primary" to="/account">
+                        <Button component={RouterLink} to="/account" variant="contained">
                             Sign in to say you are interested
-                        </Link>
+                        </Button>
                     )}
                     {student && (
-                        <div className="actions">
+                        <Stack direction="row" spacing={1.25} sx={{ flexWrap: 'wrap', alignItems: 'flex-start' }}>
                             <Interested id={room.id} onChange={() => reload(revision + 1)} />
                             <SaveRoom id={room.id} />
-                        </div>
+                        </Stack>
                     )}
                     {mine && (
-                        <Link className="button" to="/manage">
+                        <Button component={RouterLink} to="/manage" variant="outlined" color="secondary">
                             This is your post. Manage it.
-                        </Link>
+                        </Button>
                     )}
-                </section>
-            </div>
-            <section className="panel stack">
-                <h3>Facilities</h3>
-                <p>{room.facilities}</p>
-                <h3>Living arrangements</h3>
-                <div className="actions">
+                </Panel>
+            </Box>
+            <Panel sx={{ mt: 3.5 }}>
+                <Typography variant="h3">Facilities</Typography>
+                <Typography>{room.facilities}</Typography>
+                <Typography variant="h3">Living arrangements</Typography>
+                <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap' }}>
                     {room.lifestyle.length
-                        ? room.lifestyle.map((item) => (
-                              <span className="chip" key={item}>
-                                  {item}
-                              </span>
-                          ))
+                        ? room.lifestyle.map((item) => <Chip color="success" variant="outlined" key={item} label={item} />)
                         : 'None listed'}
-                </div>
-                <h3>House rules</h3>
-                <p>{room.rules}</p>
+                </Stack>
+                <Typography variant="h3">House rules</Typography>
+                <Typography>{room.rules}</Typography>
                 <SafetyNote />
-            </section>
+            </Panel>
             {student && (
                 <>
                     <RequestViewing id={room.id} key={revision} />
                     <ReportPost id={room.id} />
                 </>
             )}
-        </main>
+        </Page>
     );
 }

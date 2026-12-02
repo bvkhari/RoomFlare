@@ -1,10 +1,19 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link as RouterLink } from 'react-router-dom';
+import Alert from '@mui/material/Alert';
+import Button from '@mui/material/Button';
+import Chip from '@mui/material/Chip';
+import Link from '@mui/material/Link';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
 import { api } from '../../shared/api.js';
 import { useLoad } from '../../shared/useLoad.js';
 import { useAction } from '../../shared/useAction.js';
 import { currentUser } from '../accounts/session.js';
 import SafetyNote from '../../shared/SafetyNote.jsx';
+import Page from '../../shared/Page.jsx';
+import Panel from '../../shared/Panel.jsx';
+import ErrorNote from '../../shared/ErrorNote.jsx';
 
 export default function Viewings() {
     const [revision, reload] = useState(0);
@@ -15,32 +24,41 @@ export default function Viewings() {
         reload(revision + 1);
     }
     return (
-        <main className="shell results">
-            <h1>Viewings</h1>
+        <Page>
+            <Typography variant="h1">Viewings</Typography>
             <SafetyNote />
-            {(error || action.error) && <p role="alert">{error || action.error}</p>}
-            {data?.length === 0 && <p className="panel">No viewing requests yet.</p>}
+            <ErrorNote error={error || action.error} />
+            {data?.length === 0 && <Alert severity="info">No viewing requests yet.</Alert>}
             {data?.map((item) => (
-                <section className="panel stack" key={item.id}>
-                    <h2>
-                        <Link to={'/listing/' + item.listing_id}>{item.title}</Link>
-                    </h2>
-                    <p>
-                        {item.seeker} visits {item.poster} ·{' '}
-                        {new Date(item.scheduled_at).toLocaleString()} · {item.status}
-                    </p>
+                <Panel key={item.id}>
+                    <Typography variant="h2">
+                        <Link component={RouterLink} to={'/listing/' + item.listing_id} color="inherit">
+                            {item.title}
+                        </Link>
+                    </Typography>
+                    <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
+                        <Typography>
+                            {item.seeker} visits {item.poster} · {new Date(item.scheduled_at).toLocaleString()}
+                        </Typography>
+                        <Chip
+                            label={item.status}
+                            color={item.status === 'confirmed' ? 'success' : 'default'}
+                            variant="outlined"
+                        />
+                    </Stack>
                     {currentUser()?.id === item.owner_id && item.status === 'requested' && (
                         <div>
-                            <button
+                            <Button
+                                variant="contained"
                                 onClick={() => action.act(() => confirm(item.id))}
                                 disabled={action.busy}
                             >
                                 Confirm viewing
-                            </button>
+                            </Button>
                         </div>
                     )}
-                </section>
+                </Panel>
             ))}
-        </main>
+        </Page>
     );
 }

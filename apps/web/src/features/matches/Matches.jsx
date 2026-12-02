@@ -1,10 +1,24 @@
 import React, { useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link as RouterLink, useNavigate, useParams } from 'react-router-dom';
+import Alert from '@mui/material/Alert';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import Link from '@mui/material/Link';
+import List from '@mui/material/List';
+import ListItemButton from '@mui/material/ListItemButton';
+import ListItemText from '@mui/material/ListItemText';
+import Stack from '@mui/material/Stack';
+import TextField from '@mui/material/TextField';
+import Typography from '@mui/material/Typography';
 import { api } from '../../shared/api.js';
 import { useLoad } from '../../shared/useLoad.js';
 import { useAction } from '../../shared/useAction.js';
 import { currentUser } from '../accounts/session.js';
 import SafetyNote from '../../shared/SafetyNote.jsx';
+import Page from '../../shared/Page.jsx';
+import Panel from '../../shared/Panel.jsx';
+import ErrorNote from '../../shared/ErrorNote.jsx';
+import SignInFirst from '../../shared/SignInFirst.jsx';
 
 function Conversation({ id }) {
     const [revision, reload] = useState(0);
@@ -22,60 +36,91 @@ function Conversation({ id }) {
         });
         reload(revision + 1);
     }
-    if (!data) return <p>{error || 'Loading chat…'}</p>;
+    if (!data) return <Typography>{error || 'Loading chat…'}</Typography>;
     const me = currentUser();
     const other = me.id === data.tenant_id ? data.poster : data.seeker;
     return (
-        <section className="panel stack">
-            <div className="section-top">
-                <h2>
-                    <Link to={'/listing/' + data.listing_id}>{data.title}</Link>
-                </h2>
-                <span className="actions">
-                    <button onClick={() => reload(revision + 1)}>Refresh</button>
-                    <button disabled={action.busy} onClick={() => action.act(block)}>
+        <Panel>
+            <Stack
+                direction={{ xs: 'column', sm: 'row' }}
+                spacing={1.5}
+                sx={{ justifyContent: 'space-between', alignItems: { sm: 'center' } }}
+            >
+                <Typography variant="h2">
+                    <Link component={RouterLink} to={'/listing/' + data.listing_id} color="inherit">
+                        {data.title}
+                    </Link>
+                </Typography>
+                <Stack direction="row" spacing={1}>
+                    <Button variant="outlined" color="secondary" onClick={() => reload(revision + 1)}>
+                        Refresh
+                    </Button>
+                    <Button variant="outlined" color="primary" disabled={action.busy} onClick={() => action.act(block)}>
                         {data.blocked_by_me ? 'Unblock ' + other : 'Block ' + other}
-                    </button>
-                </span>
-            </div>
-            <p className="muted">
+                    </Button>
+                </Stack>
+            </Stack>
+            <Typography variant="body2" color="text.secondary">
                 {data.seeker} and {data.poster} matched and agreed to talk.
-            </p>
-            {data.messages.length === 0 && <p className="muted">Say hello and ask about the room.</p>}
-            {data.messages.map((item) => (
-                <p key={item.id}>
-                    <strong>{item.name}</strong> · {item.body}
-                </p>
-            ))}
+            </Typography>
+            {data.messages.length === 0 && (
+                <Typography variant="body2" color="text.secondary">
+                    Say hello and ask about the room.
+                </Typography>
+            )}
+            {data.messages.map((item) => {
+                const fromMe = item.name === me.name;
+                return (
+                    <Box
+                        key={item.id}
+                        sx={{
+                            alignSelf: fromMe ? 'flex-end' : 'flex-start',
+                            maxWidth: '80%',
+                            px: 1.75,
+                            py: 1,
+                            borderRadius: 3,
+                            bgcolor: fromMe ? '#fbeee8' : 'background.default',
+                            border: 1,
+                            borderColor: 'divider',
+                        }}
+                    >
+                        <Typography variant="caption" sx={{ fontWeight: 700 }}>
+                            {item.name}
+                        </Typography>
+                        <Typography>{item.body}</Typography>
+                    </Box>
+                );
+            })}
             {data.blocked ? (
-                <p role="status">This chat is closed because one of you blocked the other.</p>
+                <Alert severity="info">This chat is closed because one of you blocked the other.</Alert>
             ) : (
-                <form
-                    className="stack"
+                <Stack
+                    component="form"
+                    spacing={1.5}
                     onSubmit={(e) => {
                         e.preventDefault();
                         action.act(send);
                     }}
                 >
-                    <label>
-                        Message
-                        <textarea
-                            required
-                            maxLength={1500}
-                            value={message}
-                            onChange={(e) => setMessage(e.target.value)}
-                        />
-                    </label>
+                    <TextField
+                        label="Message"
+                        required
+                        multiline
+                        minRows={2}
+                        value={message}
+                        onChange={(e) => setMessage(e.target.value)}
+                        slotProps={{ htmlInput: { maxLength: 1500 } }}
+                    />
                     <div>
-                        <button className="primary" disabled={action.busy}>
+                        <Button type="submit" variant="contained" disabled={action.busy}>
                             Send message
-                        </button>
+                        </Button>
                     </div>
-                </form>
+                </Stack>
             )}
-            {action.error && <p role="alert">{action.error}</p>}
+            <ErrorNote error={action.error} />
             <SafetyNote />
-        </section>
+        </Panel>
     );
 }
 
@@ -86,12 +131,7 @@ export default function Matches() {
     const { data, error } = useLoad('/matches', revision);
     const action = useAction();
     const me = currentUser();
-    if (me?.role !== 'student')
-        return (
-            <main className="shell panel">
-                <Link to="/account">Sign in as a student</Link> to see your matches.
-            </main>
-        );
+    if (me?.role !== 'student') return <SignInFirst>to see your matches.</SignInFirst>;
     async function answer(item, choice) {
         const result = await api('/matches/' + item.id + '/' + choice, { method: 'POST' });
         reload(revision + 1);
@@ -102,61 +142,84 @@ export default function Matches() {
     const fromMe = data?.filter((item) => item.status === 'waiting' && item.started_by === me.id);
     const matched = data?.filter((item) => item.status === 'matched');
     return (
-        <main className="shell results">
-            <h1>Matches</h1>
-            <p className="muted">
+        <Page>
+            <Typography variant="h1">Matches</Typography>
+            <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
                 A match means you both agreed to talk. It is not a booking, and nobody pays through
                 RoomFlare.
-            </p>
-            {(error || action.error) && <p role="alert">{error || action.error}</p>}
-            <section className="panel stack">
-                <h2>Waiting for you</h2>
-                {toMe?.length === 0 && <p className="muted">Nobody is waiting for your answer.</p>}
+            </Typography>
+            <ErrorNote error={error || action.error} />
+            <Panel>
+                <Typography variant="h2">Waiting for you</Typography>
+                {toMe?.length === 0 && (
+                    <Typography variant="body2" color="text.secondary">
+                        Nobody is waiting for your answer.
+                    </Typography>
+                )}
                 {toMe?.map((item) => (
-                    <div className="section-top" key={item.id}>
-                        <span>
+                    <Stack
+                        key={item.id}
+                        direction={{ xs: 'column', sm: 'row' }}
+                        spacing={1.5}
+                        sx={{ justifyContent: 'space-between', alignItems: { sm: 'center' } }}
+                    >
+                        <Typography>
                             <strong>{other(item)}</strong>{' '}
-                            {item.student_id === me.id
-                                ? 'invited you to talk about'
-                                : 'is interested in'}{' '}
-                            <Link to={'/listing/' + item.listing_id}>{item.title}</Link>
-                        </span>
-                        <span className="actions">
-                            <button
-                                className="primary"
+                            {item.student_id === me.id ? 'invited you to talk about' : 'is interested in'}{' '}
+                            <Link component={RouterLink} to={'/listing/' + item.listing_id}>
+                                {item.title}
+                            </Link>
+                        </Typography>
+                        <Stack direction="row" spacing={1}>
+                            <Button
+                                variant="contained"
                                 disabled={action.busy}
                                 onClick={() => action.act(() => answer(item, 'accept'))}
                             >
                                 Accept and chat
-                            </button>
-                            <button
+                            </Button>
+                            <Button
+                                variant="outlined"
+                                color="secondary"
                                 disabled={action.busy}
                                 onClick={() => action.act(() => answer(item, 'decline'))}
                             >
                                 No thanks
-                            </button>
-                        </span>
-                    </div>
+                            </Button>
+                        </Stack>
+                    </Stack>
                 ))}
-                {fromMe?.length > 0 && <h3>Waiting for them</h3>}
+                {fromMe?.length > 0 && <Typography variant="h3">Waiting for them</Typography>}
                 {fromMe?.map((item) => (
-                    <p key={item.id}>
+                    <Typography key={item.id}>
                         {item.title} · waiting for {other(item)}
-                    </p>
+                    </Typography>
                 ))}
-            </section>
-            <section className="panel stack">
-                <h2>Chats</h2>
+            </Panel>
+            <Panel>
+                <Typography variant="h2">Chats</Typography>
                 {matched?.length === 0 && (
-                    <p className="muted">When you and another student both agree, a chat opens here.</p>
+                    <Typography variant="body2" color="text.secondary">
+                        When you and another student both agree, a chat opens here.
+                    </Typography>
                 )}
-                {matched?.map((item) => (
-                    <Link key={item.id} to={'/matches/' + item.conversation_id}>
-                        {item.title} · with {other(item)}
-                    </Link>
-                ))}
-            </section>
+                {matched?.length > 0 && (
+                    <List disablePadding>
+                        {matched.map((item) => (
+                            <ListItemButton
+                                key={item.id}
+                                component={RouterLink}
+                                to={'/matches/' + item.conversation_id}
+                                selected={String(item.conversation_id) === id}
+                                sx={{ borderRadius: 2 }}
+                            >
+                                <ListItemText primary={item.title} secondary={'with ' + other(item)} />
+                            </ListItemButton>
+                        ))}
+                    </List>
+                )}
+            </Panel>
             {id && <Conversation key={id} id={id} />}
-        </main>
+        </Page>
     );
 }
