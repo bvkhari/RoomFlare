@@ -21,7 +21,7 @@ export function requireRole(role) {
         if (request.user.role !== role)
             return response
                 .status(403)
-                .json({ error: 'This action requires the ' + role + ' account.' });
+                .json({ error: 'This action needs a ' + role + ' account.' });
         next();
     };
 }

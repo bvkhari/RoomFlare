@@ -12,4 +12,4 @@ create table roomflare.listings (
     published boolean not null default true
 );
 insert into roomflare.listings (title, area, campus, transit, rent, image, rules)
-values ('The Sunway Studio','Bandar Sunway','Sunway University','SunU-Monash BRT',850,'/rooms/sunway.jpg','No smoking indoors. Quiet hours after 10 pm.');
+values ('Desa Ilmu Studio','Desa Ilmu, Kota Samarahan','UNIMAS East Campus','10 min walk',450,'/rooms/sunway.jpg','No smoking indoors. Quiet hours after 10 pm.');

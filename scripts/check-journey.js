@@ -1,12 +1,14 @@
-import { checkListingAccess } from '../apps/api/src/features/listings/journey.check.js';
-import { checkPrivateConversation } from '../apps/api/src/features/messaging/journey.check.js';
-import { checkDeposits } from '../apps/api/src/features/bookings/journey.check.js';
+import { checkListingAccess, checkFilled } from '../apps/api/src/features/listings/journey.check.js';
+import { checkFlareMatching } from '../apps/api/src/features/flares/journey.check.js';
+import { checkMatchAndChat, checkInvite } from '../apps/api/src/features/messaging/journey.check.js';
+import { checkReports } from '../apps/api/src/features/safety/journey.check.js';
 import assert from 'node:assert/strict';
 import { database } from '../apps/api/src/shared/database.js';
 import { demoEmail, demoPassword } from './demo-accounts.js';
 
 const base = process.env.TEST_URL || 'http://127.0.0.1:3001';
 const tokens = {};
+const users = {};
 const created = [];
 async function signIn(alias) {
     const response = await fetch(process.env.SUPABASE_URL + '/auth/v1/token?grant_type=password', {
@@ -16,6 +18,7 @@ async function signIn(alias) {
     });
     assert.equal(response.status, 200, 'Sign in ' + alias);
     tokens[alias] = (await response.json()).access_token;
+    users[alias] = (await call(alias, 'GET', '/accounts/me')).id;
 }
 async function call(alias, method, path, body, expected = 200) {
     const response = await fetch(base + '/api' + path, {
@@ -32,39 +35,50 @@ async function call(alias, method, path, body, expected = 200) {
 }
 async function makeRoom() {
     const room = await call('landlord', 'POST', '/listings/manage', {
+        kind: 'room',
         title: 'QA walkthrough',
         area: 'Desa Ilmu, Kota Samarahan',
         campus: 'UNIMAS East Campus',
         transit: '5 min walk',
         rent: 260,
         room_type: 'Private room',
+        available_from: new Date().toISOString().slice(0, 10),
+        gender: 'any',
+        facilities: 'Wi-Fi',
+        lifestyle: ['Non-smoking'],
         rules: 'Quiet hours',
         published: true,
     });
     created.push(room.id);
     return room;
 }
-async function completeViewing(id) {
-    const time = new Date(Date.now() + 86400000).toISOString();
-    const viewing = await call('tenant', 'POST', '/viewings', { listingId: id, time });
-    await call('landlord-two', 'POST', '/viewings/' + viewing.id + '/confirm', null, 409);
-    await call('landlord', 'POST', '/viewings/' + viewing.id + '/confirm');
-    await call('reviewer', 'POST', '/viewings/' + viewing.id + '/complete');
-}
+// Keep the demo students' own Room Flares as they were before the test.
+const { rows: savedFlares } = await database.query('select * from roomflare.flares');
 try {
     for (const alias of ['tenant', 'tenant-two', 'landlord', 'landlord-two', 'reviewer'])
         await signIn(alias);
     const room = await makeRoom();
     await checkListingAccess(call, room);
-    await checkPrivateConversation(call, room);
-    await checkDeposits(call, room, makeRoom, completeViewing);
+    await checkFlareMatching(call, room);
+    await checkMatchAndChat(call, room, users.tenant, users.landlord);
+    await checkInvite(call, await makeRoom(), users['tenant-two']);
+    await checkFilled(call, room);
+    await checkReports(call, room);
     console.log(
-        'Passed listing ownership, shortlist, private messaging, viewings, duplicate deposits, release and refund.',
+        'Passed posts, Room Flare matching, interested/accept, invites, chat, viewings, blocking, FlareBoost, filled posts and reports.',
     );
 } finally {
     await database.query('delete from roomflare.listings where id=any($1::int[]) and title=$2', [
         created,
         'QA walkthrough',
     ]);
+    await database.query('delete from roomflare.flares where student_id=any($1::uuid[])', [
+        [users.tenant, users['tenant-two']].filter(Boolean),
+    ]);
+    for (const flare of savedFlares)
+        await database.query(
+            `insert into roomflare.flares values ($1,$2,$3,$4,$5,$6,$7,$8) on conflict (student_id) do nothing`,
+            Object.values(flare),
+        );
     await database.end();
 }

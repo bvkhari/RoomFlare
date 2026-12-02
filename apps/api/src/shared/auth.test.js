@@ -21,13 +21,13 @@ test('a missing session cannot access a private route', async () => {
     await signedIn({ get: () => undefined }, reply, () => assert.fail('accepted missing session'));
     assert.equal(reply.code, 401);
 });
-test('only the reviewer can perform a reviewer action', () => {
+test('only the moderator can perform a moderator action', () => {
     const reply = response();
-    const check = requireRole('reviewer');
-    check({ user: { role: 'tenant' } }, reply, () => assert.fail('accepted tenant'));
+    const check = requireRole('moderator');
+    check({ user: { role: 'student' } }, reply, () => assert.fail('accepted student'));
     assert.equal(reply.code, 403);
     let accepted = false;
-    check({ user: { role: 'reviewer' } }, response(), () => {
+    check({ user: { role: 'moderator' } }, response(), () => {
         accepted = true;
     });
     assert.ok(accepted);

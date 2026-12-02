@@ -4,6 +4,6 @@ export function filterRooms(rooms, filters) {
             (!filters.campus || room.campus === filters.campus) &&
             (!filters.transit || room.transit === filters.transit) &&
             (!filters.budget || room.rent <= Number(filters.budget)) &&
-            (!filters.type || room.room_type === filters.type),
+            (!filters.kind || room.kind === filters.kind),
     );
 }
