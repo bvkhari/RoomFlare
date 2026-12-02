@@ -1,7 +1,14 @@
 import React, { useState } from 'react';
+import Button from '@mui/material/Button';
+import Chip from '@mui/material/Chip';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
 import { BadgeCheck } from 'lucide-react';
 import { authClient, currentUser } from './session.js';
 import { api } from '../../shared/api.js';
+import Page from '../../shared/Page.jsx';
+import Panel from '../../shared/Panel.jsx';
+import ErrorNote from '../../shared/ErrorNote.jsx';
 import { demoAccounts, demoEmail, demoPassword } from '../../../../../scripts/demo-accounts.js';
 
 export default function Account() {
@@ -37,41 +44,47 @@ export default function Account() {
         }
     }
     return (
-        <main className="shell">
-            <section className="panel stack">
-                <h1>Demo accounts</h1>
-                <p>
+        <Page>
+            <Panel>
+                <Typography variant="h1">Demo accounts</Typography>
+                <Typography>
                     {user
                         ? 'Signed in as ' + user.name + '. Switch accounts to continue the walkthrough.'
                         : 'Choose a made-up student account for the walkthrough.'}
-                </p>
+                </Typography>
                 {user?.university_email && (
-                    <p className="actions">
-                        {user.university_email}
-                        <span className="chip">
-                            <BadgeCheck size={14} /> University email confirmed
-                        </span>
-                    </p>
+                    <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
+                        <Typography>{user.university_email}</Typography>
+                        <Chip color="success" variant="outlined" icon={<BadgeCheck size={14} />} label="University email confirmed" />
+                    </Stack>
                 )}
-                <p className="muted">
+                <Typography variant="body2" color="text.secondary">
                     In the real plan, students sign up with their UNIMAS email and type in a
                     6-digit code sent to that inbox. This demo skips that step and uses ready-made
                     accounts.
-                </p>
-                <div className="actions">
+                </Typography>
+                <Stack direction="row" spacing={1.25} useFlexGap sx={{ flexWrap: 'wrap' }}>
                     {demoAccounts.map((account) => (
-                        <button disabled={busy} key={account.alias} onClick={() => choose(account)}>
+                        <Button
+                            variant="outlined"
+                            color="secondary"
+                            disabled={busy}
+                            key={account.alias}
+                            onClick={() => choose(account)}
+                        >
                             {account.name} · {account.note}
-                        </button>
+                        </Button>
                     ))}
-                </div>
+                </Stack>
                 {user && (
                     <div>
-                        <button onClick={signOut}>Sign out</button>
+                        <Button color="primary" onClick={signOut}>
+                            Sign out
+                        </Button>
                     </div>
                 )}
-                {error && <p role="alert">{error}</p>}
-            </section>
-        </main>
+                <ErrorNote error={error} />
+            </Panel>
+        </Page>
     );
 }

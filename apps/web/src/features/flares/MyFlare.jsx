@@ -1,11 +1,24 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import Alert from '@mui/material/Alert';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import Chip from '@mui/material/Chip';
+import MenuItem from '@mui/material/MenuItem';
+import Stack from '@mui/material/Stack';
+import TextField from '@mui/material/TextField';
+import Typography from '@mui/material/Typography';
 import { Flame } from 'lucide-react';
 import { api } from '../../shared/api.js';
 import { useLoad } from '../../shared/useLoad.js';
 import { useAction } from '../../shared/useAction.js';
 import { areaChoices, showDate } from '../../shared/labels.js';
 import SafetyNote from '../../shared/SafetyNote.jsx';
+import Page from '../../shared/Page.jsx';
+import Panel from '../../shared/Panel.jsx';
+import CardGrid from '../../shared/CardGrid.jsx';
+import CheckList from '../../shared/CheckList.jsx';
+import ErrorNote from '../../shared/ErrorNote.jsx';
+import SignInFirst from '../../shared/SignInFirst.jsx';
 import RoomCard from '../listings/RoomCard.jsx';
 import { currentUser } from '../accounts/session.js';
 
@@ -24,12 +37,7 @@ export default function MyFlare() {
         setForm(data.flare ? { ...data.flare, move_in: data.flare.move_in.slice(0, 10) } : blank);
         setEditing(!data.flare);
     }, [data]);
-    if (currentUser()?.role !== 'student')
-        return (
-            <main className="shell panel">
-                <Link to="/account">Sign in as a student</Link> to post a Room Flare.
-            </main>
-        );
+    if (currentUser()?.role !== 'student') return <SignInFirst>to post a Room Flare.</SignInFirst>;
     async function save() {
         await api('/flares', { method: 'PUT', body: form });
         setNotice('Your Room Flare is live.');
@@ -48,146 +56,142 @@ export default function MyFlare() {
     }
     const flare = data?.flare;
     return (
-        <main className="shell results">
-            <h1>
-                <Flame /> My Room Flare
-            </h1>
-            {error && <p role="alert">{error}</p>}
+        <Page>
+            <Typography variant="h1" sx={{ display: 'flex', alignItems: 'center', gap: 1.5, '& svg': { color: 'primary.main' } }}>
+                <Flame size={36} /> My Room Flare
+            </Typography>
+            <ErrorNote error={error} />
             {flare && !editing && (
-                <section className="panel stack">
-                    <p>
+                <Panel>
+                    <Typography>
                         Up to <strong>RM {flare.max_rent}</strong> a month ·{' '}
                         {areaChoices.find(([value]) => value === flare.area)?.[1]} · Move in by{' '}
                         {showDate(flare.move_in)} · Housemates:{' '}
                         {flare.housemates === 'any' ? 'anyone' : flare.housemates + ' only'}
-                    </p>
-                    {flare.needs.length > 0 && <p>Must have: {flare.needs.join(', ')}</p>}
-                    {flare.note && <p className="muted">{flare.note}</p>}
-                    <div className="actions">
-                        <button onClick={() => setEditing(true)}>Change my Room Flare</button>
-                        <button disabled={action.busy} onClick={() => action.act(remove)}>
+                    </Typography>
+                    {flare.needs.length > 0 && (
+                        <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap', alignItems: 'center' }}>
+                            <Typography>Must have:</Typography>
+                            {flare.needs.map((need) => (
+                                <Chip key={need} label={need} color="success" variant="outlined" />
+                            ))}
+                        </Stack>
+                    )}
+                    {flare.note && (
+                        <Typography variant="body2" color="text.secondary">
+                            {flare.note}
+                        </Typography>
+                    )}
+                    <Stack direction="row" spacing={1.25}>
+                        <Button variant="contained" onClick={() => setEditing(true)}>
+                            Change my Room Flare
+                        </Button>
+                        <Button variant="outlined" color="secondary" disabled={action.busy} onClick={() => action.act(remove)}>
                             Remove it
-                        </button>
-                    </div>
-                    <p role="status">{notice}</p>
-                </section>
+                        </Button>
+                    </Stack>
+                    {notice && <Alert severity="success">{notice}</Alert>}
+                </Panel>
             )}
             {data && editing && (
-                <form
-                    className="panel stack"
+                <Panel
+                    component="form"
                     onSubmit={(e) => {
                         e.preventDefault();
                         action.act(save);
                     }}
                 >
-                    <p>
+                    <Typography>
                         Tell other students what you need. Posters whose room fits can also invite
                         you. Only your first name, budget, move-in date and needs are shown.
-                    </p>
-                    <label>
-                        Highest monthly rent (RM)
-                        <input
-                            required
-                            type="number"
-                            min="1"
-                            max="100000"
-                            value={form.max_rent}
-                            onChange={(e) => setForm({ ...form, max_rent: e.target.value })}
-                        />
-                    </label>
-                    <label>
-                        Preferred area
-                        <select
-                            value={form.area}
-                            onChange={(e) => setForm({ ...form, area: e.target.value })}
-                        >
-                            {areaChoices.map(([value, text]) => (
-                                <option key={value} value={value}>
-                                    {text}
-                                </option>
-                            ))}
-                        </select>
-                    </label>
-                    <label>
-                        Move-in date
-                        <input
-                            required
-                            type="date"
-                            value={form.move_in}
-                            onChange={(e) => setForm({ ...form, move_in: e.target.value })}
-                        />
-                    </label>
-                    <label>
-                        Who I want to live with
-                        <select
-                            value={form.housemates}
-                            onChange={(e) => setForm({ ...form, housemates: e.target.value })}
-                        >
-                            <option value="any">Anyone</option>
-                            <option value="female">Female students only</option>
-                            <option value="male">Male students only</option>
-                        </select>
-                    </label>
-                    <fieldset className="actions">
-                        <legend>Must have</legend>
-                        {data.lifestyleChoices.map((need) => (
-                            <label className="check" key={need}>
-                                <input
-                                    type="checkbox"
-                                    checked={form.needs.includes(need)}
-                                    onChange={() => toggleNeed(need)}
-                                />
-                                {need}
-                            </label>
+                    </Typography>
+                    <TextField
+                        label="Highest monthly rent (RM)"
+                        required
+                        type="number"
+                        value={form.max_rent}
+                        onChange={(e) => setForm({ ...form, max_rent: e.target.value })}
+                        slotProps={{ htmlInput: { min: 1, max: 100000 } }}
+                    />
+                    <TextField
+                        select
+                        label="Preferred area"
+                        value={form.area}
+                        onChange={(e) => setForm({ ...form, area: e.target.value })}
+                        slotProps={{ inputLabel: { shrink: true }, select: { displayEmpty: true } }}
+                    >
+                        {areaChoices.map(([value, text]) => (
+                            <MenuItem key={value} value={value}>
+                                {text}
+                            </MenuItem>
                         ))}
-                    </fieldset>
-                    <label>
-                        Anything else (optional)
-                        <textarea
-                            maxLength={500}
-                            value={form.note}
-                            onChange={(e) => setForm({ ...form, note: e.target.value })}
-                        />
-                    </label>
-                    <div className="actions">
-                        <button className="primary" disabled={action.busy}>
+                    </TextField>
+                    <TextField
+                        label="Move-in date"
+                        required
+                        type="date"
+                        value={form.move_in}
+                        onChange={(e) => setForm({ ...form, move_in: e.target.value })}
+                        slotProps={{ inputLabel: { shrink: true } }}
+                    />
+                    <TextField
+                        select
+                        label="Who I want to live with"
+                        value={form.housemates}
+                        onChange={(e) => setForm({ ...form, housemates: e.target.value })}
+                    >
+                        <MenuItem value="any">Anyone</MenuItem>
+                        <MenuItem value="female">Female students only</MenuItem>
+                        <MenuItem value="male">Male students only</MenuItem>
+                    </TextField>
+                    <CheckList
+                        label="Must have"
+                        choices={data.lifestyleChoices}
+                        chosen={form.needs}
+                        onToggle={toggleNeed}
+                    />
+                    <TextField
+                        label="Anything else (optional)"
+                        multiline
+                        minRows={3}
+                        value={form.note}
+                        onChange={(e) => setForm({ ...form, note: e.target.value })}
+                        slotProps={{ htmlInput: { maxLength: 500 } }}
+                    />
+                    <Stack direction="row" spacing={1.25}>
+                        <Button type="submit" variant="contained" disabled={action.busy}>
                             {flare ? 'Save changes' : 'Post my Room Flare'}
-                        </button>
+                        </Button>
                         {flare && (
-                            <button type="button" onClick={() => setEditing(false)}>
+                            <Button variant="outlined" color="secondary" onClick={() => setEditing(false)}>
                                 Cancel
-                            </button>
+                            </Button>
                         )}
-                    </div>
-                </form>
+                    </Stack>
+                    {notice && <Alert severity="success">{notice}</Alert>}
+                </Panel>
             )}
-            {action.error && <p role="alert">{action.error}</p>}
+            <ErrorNote error={action.error} />
             {flare && (
-                <section className="results">
-                    <div className="section-top">
-                        <div>
-                            <h2>Rooms that fit</h2>
-                            <p>
-                                Every post here is within your budget and area, free by your
-                                move-in date, and meets your must-haves. Boosted posts come first,
-                                but never skip these rules.
-                            </p>
-                        </div>
-                    </div>
-                    {matches.error && <p role="alert">{matches.error}</p>}
+                <Box component="section" sx={{ py: 4 }}>
+                    <Typography variant="h2">Rooms that fit</Typography>
+                    <Typography variant="body2" color="text.secondary" sx={{ mb: 2.5 }}>
+                        Every post here is within your budget and area, free by your move-in date,
+                        and meets your must-haves. Boosted posts come first, but never skip these
+                        rules.
+                    </Typography>
+                    <ErrorNote error={matches.error} />
                     {matches.data?.length === 0 && (
-                        <p className="panel">
-                            Nothing fits yet. Try a higher budget or fewer must-haves.
-                        </p>
+                        <Alert severity="info">Nothing fits yet. Try a higher budget or fewer must-haves.</Alert>
                     )}
-                    <div className="grid">
+                    <CardGrid>
                         {matches.data?.map((room) => (
                             <RoomCard key={room.id} room={room} />
                         ))}
-                    </div>
+                    </CardGrid>
                     <SafetyNote />
-                </section>
+                </Box>
             )}
-        </main>
+        </Page>
     );
 }

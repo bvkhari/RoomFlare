@@ -1,6 +1,13 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Link as RouterLink } from 'react-router-dom';
+import { ThemeProvider } from '@mui/material/styles';
+import CssBaseline from '@mui/material/CssBaseline';
+import Button from '@mui/material/Button';
+import Typography from '@mui/material/Typography';
+import { theme } from './shared/theme.js';
+import Page from './shared/Page.jsx';
+import Panel from './shared/Panel.jsx';
 import Explore from './features/listings/Explore.jsx';
 import Layout from './shared/Layout.jsx';
 import './style.css';
@@ -15,17 +22,25 @@ import Reports from './features/safety/Reports.jsx';
 
 function App() {
     return (
-        <BrowserRouter>
+        <ThemeProvider theme={theme}>
+            <CssBaseline />
+            <BrowserRouter>
             <Routes>
                 <Route element={<Layout />}>
                     <Route path="/" element={<Explore />} />
                     <Route
                         path="*"
                         element={
-                            <main className="shell panel">
-                                <h1>Page not found</h1>
-                                <Link to="/">Explore rooms</Link>
-                            </main>
+                            <Page>
+                                <Panel>
+                                    <Typography variant="h1">Page not found</Typography>
+                                    <div>
+                                        <Button component={RouterLink} to="/" variant="contained">
+                                            Explore rooms
+                                        </Button>
+                                    </div>
+                                </Panel>
+                            </Page>
                         }
                     />
                     <Route path="/listing/:id" element={<RoomDetails />} />
@@ -38,7 +53,8 @@ function App() {
                     <Route path="/reports" element={<Reports />} />
                 </Route>
             </Routes>
-        </BrowserRouter>
+            </BrowserRouter>
+        </ThemeProvider>
     );
 }
 createRoot(document.getElementById('root')).render(<App />);
