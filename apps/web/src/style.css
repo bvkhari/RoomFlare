@@ -19,6 +19,10 @@ a {
 .brand > span:last-child {
     color: var(--accent);
 }
+/* In dark mode the word "Flare" uses the lighter orange so it is easy to read. */
+[data-mui-color-scheme='dark'] .brand > span:last-child {
+    color: #e08a68;
+}
 .brand-icon {
     width: 35px;
     height: 35px;

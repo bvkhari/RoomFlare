@@ -34,7 +34,7 @@ export default function RoomCard({ room }) {
                 />
                 <Chip
                     label={kindLabels[room.kind] || room.room_type}
-                    sx={{ position: 'absolute', top: 12, left: 12, bgcolor: '#fffdf7f2', fontWeight: 600 }}
+                    sx={(theme) => ({ position: 'absolute', top: 12, left: 12, bgcolor: '#fffdf7f2', fontWeight: 600, ...theme.applyStyles('dark', { bgcolor: '#24201cf2' }) })}
                 />
                 {room.boosted && (
                     <Chip
