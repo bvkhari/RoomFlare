@@ -9,6 +9,7 @@ import Typography from '@mui/material/Typography';
 import { Compass, House, Flame } from 'lucide-react';
 
 import { currentUser } from '../features/accounts/session.js';
+import ThemeSwitch from './ThemeSwitch.jsx';
 
 function NavButton({ to, icon, children }) {
     return (
@@ -22,7 +23,7 @@ export default function Layout() {
     const user = currentUser();
     return (
         <>
-            <AppBar position="static" color="inherit" elevation={0} sx={{ borderBottom: 1, borderColor: 'divider', bgcolor: '#fffefa' }}>
+            <AppBar position="static" color="inherit" elevation={0} sx={(theme) => ({ borderBottom: 1, borderColor: 'divider', bgcolor: '#fffefa', ...theme.applyStyles('dark', { bgcolor: '#1f1b18' }) })}>
                 <Container maxWidth="xl">
                     <Toolbar disableGutters sx={{ minHeight: 74, flexWrap: 'wrap', gap: 1, py: 1 }}>
                         <Box component={RouterLink} to="/" className="brand" sx={{ flexGrow: 1 }}>
@@ -47,6 +48,7 @@ export default function Layout() {
                                 </>
                             )}
                             {user?.role === 'moderator' && <NavButton to="/reports">Reports</NavButton>}
+                            <ThemeSwitch />
                             <Button component={RouterLink} to="/account" variant="outlined" color="secondary" sx={{ ml: 1 }}>
                                 {user?.name || 'Demo sign in'}
                             </Button>

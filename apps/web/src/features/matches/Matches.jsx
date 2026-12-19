@@ -73,7 +73,7 @@ function Conversation({ id }) {
                 return (
                     <Box
                         key={item.id}
-                        sx={{
+                        sx={(theme) => ({
                             alignSelf: fromMe ? 'flex-end' : 'flex-start',
                             maxWidth: '80%',
                             px: 1.75,
@@ -82,7 +82,8 @@ function Conversation({ id }) {
                             bgcolor: fromMe ? '#fbeee8' : 'background.default',
                             border: 1,
                             borderColor: 'divider',
-                        }}
+                            ...theme.applyStyles('dark', { bgcolor: fromMe ? '#3a2a22' : 'background.default' }),
+                        })}
                     >
                         <Typography variant="caption" sx={{ fontWeight: 700 }}>
                             {item.name}
