@@ -1,11 +1,16 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { api } from './api.js';
 
 export function useLoad(path, revision = 0) {
     const [result, setResult] = useState({ data: null, error: '' });
+    const lastPath = useRef(path);
     useEffect(() => {
         let active = true;
-        setResult({ data: null, error: '' });
+        // Keep showing the old data while refreshing the same page, so the screen does not flash.
+        if (lastPath.current !== path) {
+            lastPath.current = path;
+            setResult({ data: null, error: '' });
+        }
         api(path)
             .then((data) => {
                 if (active) setResult({ data, error: '' });
