@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import { Link as RouterLink, Outlet } from 'react-router-dom';
 import AppBar from '@mui/material/AppBar';
 import Toolbar from '@mui/material/Toolbar';
@@ -56,7 +56,9 @@ export default function Layout() {
                     </Toolbar>
                 </Container>
             </AppBar>
-            <Outlet />
+            <Suspense fallback={null}>
+                <Outlet />
+            </Suspense>
             <Container component="footer" maxWidth="xl" sx={{ borderTop: 1, borderColor: 'divider', py: 3 }}>
                 <Typography variant="body2" color="text.secondary">
                     RoomFlare · Desa Ilmu, Kota Samarahan, Sarawak · A class demo with made-up

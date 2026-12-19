@@ -1,6 +1,5 @@
 /* Most styling now comes from Material UI (see shared/theme.js).
-   This file only keeps the fonts, the logo and the photo banner on Explore. */
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Text:ital@0;1&display=swap');
+   This file only keeps the logo and the photo banner on Explore. */
 
 :root {
     --accent: #ae4d2d;

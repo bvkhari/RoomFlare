@@ -6,6 +6,8 @@ url.searchParams.delete('sslmode');
 export const database = new pg.Pool({
     connectionString: url.toString(),
     ssl: { ca: readFileSync(new URL('./supabase-ca.crt', import.meta.url), 'utf8') },
-    max: 3,
+    max: 5,
+    keepAlive: true,
+    idleTimeoutMillis: 30000,
     connectionTimeoutMillis: 10000,
 });

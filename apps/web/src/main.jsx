@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { lazy } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Routes, Route, Link as RouterLink } from 'react-router-dom';
 import { ThemeProvider } from '@mui/material/styles';
@@ -11,14 +11,16 @@ import Panel from './shared/Panel.jsx';
 import Explore from './features/listings/Explore.jsx';
 import Layout from './shared/Layout.jsx';
 import './style.css';
-import RoomDetails from './features/listings/RoomDetails.jsx';
-import Account from './features/accounts/Account.jsx';
-import Manage from './features/listings/Manage.jsx';
-import Saved from './features/shortlists/Saved.jsx';
-import Matches from './features/matches/Matches.jsx';
-import Viewings from './features/viewings/Viewings.jsx';
-import MyFlare from './features/flares/MyFlare.jsx';
-import Reports from './features/safety/Reports.jsx';
+
+// Other screens load only when someone opens them, so the first page opens faster.
+const RoomDetails = lazy(() => import('./features/listings/RoomDetails.jsx'));
+const Account = lazy(() => import('./features/accounts/Account.jsx'));
+const Manage = lazy(() => import('./features/listings/Manage.jsx'));
+const Saved = lazy(() => import('./features/shortlists/Saved.jsx'));
+const Matches = lazy(() => import('./features/matches/Matches.jsx'));
+const Viewings = lazy(() => import('./features/viewings/Viewings.jsx'));
+const MyFlare = lazy(() => import('./features/flares/MyFlare.jsx'));
+const Reports = lazy(() => import('./features/safety/Reports.jsx'));
 
 function App() {
     return (
