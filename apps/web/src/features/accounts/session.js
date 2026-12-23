@@ -1,4 +1,5 @@
 import { api } from '../../shared/api.js';
+import { signInEmail } from './signInEmail.js';
 
 let clientPromise;
 async function connect() {
@@ -27,12 +28,15 @@ export function currentUser() {
     return JSON.parse(sessionStorage.getItem('roomflare-profile') || 'null');
 }
 // Sign in, remember the profile for this browser tab, then open Explore.
-export async function startSession(email, password) {
+export async function startSession(emailOrUsername, password) {
     const client = await authClient();
-    const { error } = await client.auth.signInWithPassword({ email: email.trim(), password });
+    const { error } = await client.auth.signInWithPassword({
+        email: signInEmail(emailOrUsername),
+        password,
+    });
     if (error)
         throw new Error(
-            error.code === 'invalid_credentials' ? 'Wrong email or password.' : error.message,
+            error.code === 'invalid_credentials' ? 'Wrong email, username or password.' : error.message,
         );
     sessionStorage.setItem('roomflare-profile', JSON.stringify(await api('/accounts/me')));
     window.location.assign('/');
