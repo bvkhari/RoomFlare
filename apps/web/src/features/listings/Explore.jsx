@@ -146,13 +146,7 @@ export default function Explore() {
                     spacing={2}
                     sx={{ justifyContent: 'space-between', alignItems: { md: 'flex-end' }, mb: 2.5 }}
                 >
-                    <div>
-                        <Typography variant="h2">Explore posts</Typography>
-                        <Typography variant="body2" color="text.secondary">
-                            {data ? matches.length + ' open posts' : 'Loading posts…'} in Desa
-                            Ilmu. The cheapest are shown first.
-                        </Typography>
-                    </div>
+                    <Typography variant="h2">Explore posts</Typography>
                     <Tabs
                         value={filters.kind || 'all'}
                         onChange={(e, kind) => setFilters({ ...filters, kind: kind === 'all' ? '' : kind })}
@@ -166,6 +160,7 @@ export default function Explore() {
                     </Tabs>
                 </Stack>
                 <ErrorNote error={error} />
+                {!data && !error && <Typography color="text.secondary">Loading posts…</Typography>}
                 <CardGrid>
                     {matches.map((room) => (
                         <RoomCard key={room.id} room={room} />
