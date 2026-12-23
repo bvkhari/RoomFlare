@@ -1,10 +1,15 @@
 # RoomFlare
 
-[Open the hosted demo](https://roomflare.vercel.app). RoomFlare is a class demo of a student room rental and housemate matching site for Desa Ilmu, Kota Samarahan, near UNIMAS in Sarawak. It follows the group's business plan: students post a **Room Flare** (highest monthly rent, area, move-in date, who they want to live with and must-haves), other students post rooms, sublets or a spare place in their house, and a **match** means both sides agree to talk. RoomFlare never holds deposits.
+[Open the hosted demo](https://roomflare.vercel.app). RoomFlare is a class demo of a room rental and housemate matching site for Desa Ilmu, Kota Samarahan, near UNIMAS in Sarawak. Anyone can join, not only students. People post a **Room Flare** (highest monthly rent, area, move-in date, who they want to live with and must-haves), other people post rooms, sublets or a spare place in their house, and a **match** means both sides agree to talk. RoomFlare never holds deposits.
 
 ## Current state
 
-The demo students and sample posts were removed from the live database on 23 December 2026, so the site has no posts and no accounts. Visitors can open **Explore** and see "No posts yet". There is no sign-up form yet, so nobody can sign in. The plan is for students to sign up with their UNIMAS email and a 6-digit code.
+The demo accounts and sample posts were removed from the live database on 23 December 2026. Anyone can now make an account on the **Account** page with any email, then look for a room or post one. Visitors can browse without an account.
+
+- The sign-up rules are in `apps/api/src/features/accounts/rules.js`. The form and the server both use that file.
+- Supabase's built-in email service sends about 2 emails an hour and only to the project's own team, so sign-up does not send a confirmation email. RoomFlare therefore does not check that an email belongs to the person.
+- Everyone who signs up is a `member`. A moderator can only be made in the database: `update roomflare.profiles set role='moderator' where id='...'`.
+- Strangers see only the first word of a person's name. The full name shows in a chat, after both sides agree to talk.
 
 ## Development
 

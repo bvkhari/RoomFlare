@@ -24,8 +24,10 @@ export default function SignUp() {
             error: Boolean(problems[key]),
             helperText: problems[key] || hint,
             onChange: (event) => {
-                setForm({ ...form, [key]: event.target.value });
-                setProblems({ ...problems, [key]: undefined });
+                // Browsers can fill in several fields at once, so always build on the newest values.
+                const { value } = event.target;
+                setForm((now) => ({ ...now, [key]: value }));
+                setProblems((now) => ({ ...now, [key]: undefined }));
             },
         };
     }
