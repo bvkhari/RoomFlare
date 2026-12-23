@@ -166,7 +166,16 @@ export default function Explore() {
                         <RoomCard key={room.id} room={room} />
                     ))}
                 </CardGrid>
-                {data && !matches.length && (
+                {data && !rooms.length && (
+                    <Panel>
+                        <Compass />
+                        <Typography variant="h3">No posts yet</Typography>
+                        <Typography color="text.secondary">
+                            Rooms, sublets and housemate posts will show here once students add them.
+                        </Typography>
+                    </Panel>
+                )}
+                {rooms.length > 0 && !matches.length && (
                     <Panel>
                         <Compass />
                         <Typography variant="h3">No posts fit these filters</Typography>
