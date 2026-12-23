@@ -1,6 +1,6 @@
 export const kindLabels = {
     room: 'Room for rent',
-    sublet: 'Allowed sublet',
+    sublet: 'Sublet',
     housemate: 'Housemate wanted',
 };
 export const genderLabels = {

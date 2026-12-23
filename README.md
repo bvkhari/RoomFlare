@@ -1,6 +1,6 @@
 # RoomFlare
 
-[Open the hosted demo](https://roomflare.vercel.app). RoomFlare is a class demo of a student room rental and housemate matching site for Desa Ilmu, Kota Samarahan, near UNIMAS in Sarawak. It follows the group's business plan: students post a **Room Flare** (highest monthly rent, area, move-in date, who they want to live with and must-haves), other students post rooms, allowed sublets or a spare place in their house, and a **match** means both sides agree to talk. RoomFlare never holds deposits. All people and rooms are made up, FlareBoost payments are pretend, and the demo accounts share data across visitors.
+[Open the hosted demo](https://roomflare.vercel.app). RoomFlare is a class demo of a student room rental and housemate matching site for Desa Ilmu, Kota Samarahan, near UNIMAS in Sarawak. It follows the group's business plan: students post a **Room Flare** (highest monthly rent, area, move-in date, who they want to live with and must-haves), other students post rooms, sublets or a spare place in their house, and a **match** means both sides agree to talk. RoomFlare never holds deposits. All people and rooms are made up, FlareBoost payments are pretend, and the demo accounts share data across visitors.
 
 ## Marker walkthrough
 

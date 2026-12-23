@@ -154,7 +154,7 @@ export default function Manage() {
             <Panel>
                 <Typography variant="h1">My posts</Typography>
                 <Typography variant="body2" color="text.secondary">
-                    Offer a room, an allowed sublet, or a place in your house. Mark a post as filled
+                    Offer a room, a sublet, or a place in your house. Mark a post as filled
                     once someone moves in.
                 </Typography>
                 <ErrorNote error={error || action.error} />
