@@ -177,8 +177,7 @@ export default function MyFlare() {
                     <Typography variant="h2">Rooms that fit</Typography>
                     <Typography variant="body2" color="text.secondary" sx={{ mb: 2.5 }}>
                         Every post here is within your budget and area, free by your move-in date,
-                        and meets your must-haves. Boosted posts come first, but never skip these
-                        rules.
+                        and meets your must-haves. The cheapest come first.
                     </Typography>
                     <ErrorNote error={matches.error} />
                     {matches.data?.length === 0 && (

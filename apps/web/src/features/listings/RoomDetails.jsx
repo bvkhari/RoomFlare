@@ -61,7 +61,6 @@ export default function RoomDetails() {
                 <Panel sx={{ my: 0 }}>
                     <Typography variant="body2" color="text.secondary">
                         {kindLabels[room.kind]} · {room.room_type}
-                        {room.boosted && ' · Boosted'}
                     </Typography>
                     <Typography variant="h1">{room.title}</Typography>
                     <Typography sx={{ fontWeight: 700 }}>

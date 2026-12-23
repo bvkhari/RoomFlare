@@ -58,17 +58,13 @@ try {
         ($1,$3,'Yes it is. Come and see it this weekend if you like.',now()-interval '1 hour')`,
         [chat[0].id, ids.Aina, ids.Daniel],
     );
-    // Daniel paid for a pretend FlareBoost on the terrace house.
-    await connection.query(
-        "update roomflare.listings set boosted_until=now()+interval '7 days' where id=2",
-    );
     // Amir thinks the loft photos look different from the real room.
     await connection.query(
         "insert into roomflare.reports (listing_id,reporter_id,reason) values (3,$1,'Photos do not match the room')",
         [ids.Amir],
     );
     await connection.query('commit');
-    console.log('Restored the demo Room Flares, matches, chat, boost and report.');
+    console.log('Restored the demo Room Flares, matches, chat and report.');
 } catch (error) {
     await connection.query('rollback');
     throw error;

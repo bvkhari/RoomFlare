@@ -9,5 +9,5 @@ on conflict (id) do update set
     title=excluded.title, kind=excluded.kind, area=excluded.area, campus=excluded.campus, transit=excluded.transit,
     rent=excluded.rent, image=excluded.image, room_type=excluded.room_type, gender=excluded.gender,
     available_from=excluded.available_from, facilities=excluded.facilities, lifestyle=excluded.lifestyle,
-    rules=excluded.rules, published=true, filled=false, hidden=false, boosted_until=null;
+    rules=excluded.rules, published=true, filled=false, hidden=false;
 select setval(pg_get_serial_sequence('roomflare.listings', 'id'), greatest((select max(id) from roomflare.listings), (select last_value from roomflare.listings_id_seq)));

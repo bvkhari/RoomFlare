@@ -6,8 +6,7 @@ import manage from './manage.js';
 
 const router = Router();
 router.use('/manage', manage);
-export const postColumns = `l.*, coalesce(l.boosted_until > now(), false) as boosted,
-    p.name as poster, p.university_email is not null as email_confirmed`;
+export const postColumns = `l.*, p.name as poster, p.university_email is not null as email_confirmed`;
 router.get('/', async (request, response) => {
     const { rows } = await database.query(
         `select ${postColumns} from roomflare.listings l

@@ -150,7 +150,7 @@ export default function Explore() {
                         <Typography variant="h2">Explore posts</Typography>
                         <Typography variant="body2" color="text.secondary">
                             {data ? matches.length + ' open posts' : 'Loading posts…'} in Desa
-                            Ilmu. Boosted posts are shown first.
+                            Ilmu. The cheapest are shown first.
                         </Typography>
                     </div>
                     <Tabs

@@ -8,7 +8,7 @@ const router = Router();
 router.use(signedIn, requireRole('student'));
 router.get('/', async (request, response) => {
     const { rows } = await database.query(
-        `select l.*, coalesce(l.boosted_until > now(), false) as boosted,
+        `select l.*,
         (select count(*)::int from roomflare.reports r where r.listing_id=l.id and r.status='open') as open_reports
         from roomflare.listings l where owner_id = $1 order by id`,
         [request.user.id],
@@ -70,17 +70,6 @@ router.post('/:id/filled', async (request, response) => {
     const { rows } = await database.query(
         'update roomflare.listings set filled=$1 where owner_id=$2 and id=$3 returning *',
         [request.body.filled !== false, request.user.id, request.params.id],
-    );
-    if (!rows.length) return response.status(404).json({ error: 'Post not found.' });
-    response.json(rows[0]);
-});
-
-// FlareBoost: a pretend RM10 purchase that highlights a post for seven days.
-router.post('/:id/boost', async (request, response) => {
-    const { rows } = await database.query(
-        `update roomflare.listings set boosted_until=greatest(coalesce(boosted_until,now()),now()) + interval '7 days'
-        where owner_id=$1 and id=$2 and not hidden returning boosted_until`,
-        [request.user.id, request.params.id],
     );
     if (!rows.length) return response.status(404).json({ error: 'Post not found.' });
     response.json(rows[0]);
