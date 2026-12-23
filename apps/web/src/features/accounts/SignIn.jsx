@@ -7,7 +7,7 @@ import { useAction } from '../../shared/useAction.js';
 import ErrorNote from '../../shared/ErrorNote.jsx';
 
 export default function SignIn() {
-    const [email, setEmail] = useState('');
+    const [login, setLogin] = useState('');
     const [password, setPassword] = useState('');
     const action = useAction();
     return (
@@ -16,16 +16,16 @@ export default function SignIn() {
             spacing={2}
             onSubmit={(event) => {
                 event.preventDefault();
-                action.act(() => startSession(email, password));
+                action.act(() => startSession(login, password));
             }}
         >
             <TextField
-                label="Email"
-                type="email"
+                label="Email or username"
                 required
-                autoComplete="email"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
+                autoComplete="username"
+                slotProps={{ htmlInput: { autoCapitalize: 'none', spellCheck: false } }}
+                value={login}
+                onChange={(event) => setLogin(event.target.value)}
             />
             <TextField
                 label="Password"
