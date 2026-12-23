@@ -1,9 +1,7 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Link as RouterLink, useParams } from 'react-router-dom';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import Chip from '@mui/material/Chip';
-import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { ArrowLeft, MapPin, Footprints, CalendarDays, Users } from 'lucide-react';
 import { useLoad } from '../../shared/useLoad.js';
@@ -11,59 +9,46 @@ import { kindLabels, genderLabels, showDate } from '../../shared/labels.js';
 import SafetyNote from '../../shared/SafetyNote.jsx';
 import Page from '../../shared/Page.jsx';
 import Panel from '../../shared/Panel.jsx';
+import Fact from '../../shared/Fact.jsx';
+import Chips from '../../shared/Chips.jsx';
+import { signInLink } from '../../shared/SignInFirst.jsx';
 import RequestViewing from '../viewings/RequestViewing.jsx';
-import Interested from '../matches/Interested.jsx';
 import SaveRoom from '../shortlists/SaveRoom.jsx';
 import ReportPost from '../safety/ReportPost.jsx';
 import { currentUser } from '../accounts/session.js';
-
-function Fact({ icon, children }) {
-    return (
-        <Typography sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
-            {icon}
-            {children}
-        </Typography>
-    );
-}
+import Gallery from './Gallery.jsx';
+import MessageOwner from './MessageOwner.jsx';
+import { roomPhotos } from './roomPhotos.js';
 
 export default function RoomDetails() {
     const { id } = useParams();
-    const [revision, reload] = useState(0);
     const { data: room, error } = useLoad('/listings/' + id);
     const user = currentUser();
+    const back = (
+        <Button component={RouterLink} to="/" color="secondary" startIcon={<ArrowLeft size={16} />} sx={{ mb: 2 }}>
+            All rooms
+        </Button>
+    );
     if (!room)
         return (
             <Page>
-                <Panel>
-                    <Typography>{error || 'Loading post…'}</Typography>
-                    <div>
-                        <Button component={RouterLink} to="/">
-                            Explore posts
-                        </Button>
-                    </div>
-                </Panel>
+                {back}
+                <Typography>{error || 'Loading room…'}</Typography>
             </Page>
         );
     const mine = user && room.owner_id === user.id;
     const visitor = user?.role === 'member' && !mine;
     return (
         <Page>
-            <Button component={RouterLink} to="/" color="secondary" startIcon={<ArrowLeft size={16} />} sx={{ mb: 2 }}>
-                Explore posts
-            </Button>
-            <Box sx={{ display: 'grid', gap: 2.75, gridTemplateColumns: { xs: '1fr', md: '1.3fr 1fr' } }}>
-                <Box
-                    component="img"
-                    src={room.image}
-                    alt={room.title}
-                    sx={{ width: '100%', height: '100%', maxHeight: 460, objectFit: 'cover', borderRadius: 4 }}
-                />
+            {back}
+            <Box sx={{ display: 'grid', gap: 2.75, alignItems: 'start', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: '1.3fr 1fr' } }}>
+                <Gallery photos={roomPhotos(room)} title={room.title} />
                 <Panel sx={{ my: 0 }}>
                     <Typography variant="body2" color="text.secondary">
-                        {kindLabels[room.kind]} · {room.room_type}
+                        {kindLabels[room.kind] || kindLabels.room} · {room.room_type}
                     </Typography>
                     <Typography variant="h1">{room.title}</Typography>
-                    <Typography sx={{ fontWeight: 700 }}>
+                    <Typography sx={{ fontWeight: 700, fontSize: '1.4rem' }}>
                         RM {room.rent}
                         <Typography component="span" variant="body2" color="text.secondary">
                             {' '}
@@ -77,23 +62,20 @@ export default function RoomDetails() {
                     <Fact icon={<CalendarDays size={18} />}>Free from {showDate(room.available_from)}</Fact>
                     <Fact icon={<Users size={18} />}>{genderLabels[room.gender]}</Fact>
                     <Typography>Posted by {room.poster}</Typography>
-                    <Typography variant="body2" color="text.secondary">
-                        The exact address is shared only after you match and agree to talk.
-                    </Typography>
                     {!user && (
-                        <Button component={RouterLink} to="/account" variant="contained">
-                            Sign in or sign up to say you are interested
+                        <Button component={RouterLink} to={signInLink('/listing/' + room.id)} variant="contained">
+                            Sign in to message the owner
                         </Button>
                     )}
                     {visitor && (
-                        <Stack direction="row" spacing={1.25} sx={{ flexWrap: 'wrap', alignItems: 'flex-start' }}>
-                            <Interested id={room.id} onChange={() => reload(revision + 1)} />
+                        <>
+                            <MessageOwner room={room} />
                             <SaveRoom id={room.id} />
-                        </Stack>
+                        </>
                     )}
                     {mine && (
-                        <Button component={RouterLink} to="/manage" variant="outlined" color="secondary">
-                            This is your post. Manage it.
+                        <Button component={RouterLink} to={'/post/room/' + room.id} variant="outlined" color="secondary">
+                            This is your post. Edit it.
                         </Button>
                     )}
                 </Panel>
@@ -101,20 +83,16 @@ export default function RoomDetails() {
             <Panel sx={{ mt: 3.5 }}>
                 <Typography variant="h3">Facilities</Typography>
                 <Typography>{room.facilities}</Typography>
-                <Typography variant="h3">Living arrangements</Typography>
-                <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap' }}>
-                    {room.lifestyle.length
-                        ? room.lifestyle.map((item) => <Chip color="success" variant="outlined" key={item} label={item} />)
-                        : 'None listed'}
-                </Stack>
+                <Typography variant="h3">Living here</Typography>
+                {room.lifestyle.length ? <Chips items={room.lifestyle} /> : <Typography>Nothing listed.</Typography>}
                 <Typography variant="h3">House rules</Typography>
-                <Typography>{room.rules}</Typography>
+                <Typography sx={{ whiteSpace: 'pre-line', overflowWrap: 'anywhere' }}>{room.rules}</Typography>
                 <SafetyNote />
             </Panel>
             {visitor && (
                 <>
-                    <RequestViewing id={room.id} key={revision} />
-                    <ReportPost id={room.id} />
+                    <RequestViewing id={room.id} />
+                    <ReportPost post={{ listingId: room.id }} />
                 </>
             )}
         </Page>

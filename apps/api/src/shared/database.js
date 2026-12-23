@@ -1,6 +1,9 @@
 import pg from 'pg';
 import { readFileSync } from 'node:fs';
 
+// Give dates back as plain text (2027-01-31), so a time zone can never move them by a day.
+pg.types.setTypeParser(pg.types.builtins.DATE, (value) => value);
+
 const url = new URL(process.env.DATABASE_URL);
 url.searchParams.delete('sslmode');
 export const database = new pg.Pool({

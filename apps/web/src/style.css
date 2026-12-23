@@ -1,5 +1,5 @@
 /* Most styling now comes from Material UI (see shared/theme.js).
-   This file only keeps the logo and the photo banner on Explore. */
+   This file only keeps the logo and the photo banner on the first page. */
 
 :root {
     --accent: #ae4d2d;

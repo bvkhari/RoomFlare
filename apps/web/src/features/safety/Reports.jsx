@@ -41,13 +41,12 @@ export default function Reports() {
                             sx={{ justifyContent: 'space-between', alignItems: { sm: 'center' } }}
                         >
                             <Typography>
-                                {item.hidden ? (
-                                    item.title
-                                ) : (
-                                    <Link component={RouterLink} to={'/listing/' + item.listing_id}>
-                                        {item.title}
-                                    </Link>
-                                )}{' '}
+                                <Link
+                                    component={RouterLink}
+                                    to={item.person_id ? '/people/' + item.person_id : '/listing/' + item.listing_id}
+                                >
+                                    {item.title || 'Post about themselves'}
+                                </Link>{' '}
                                 by {item.poster} · “{item.reason}” · reported by {item.reporter}
                             </Typography>
                             <Stack direction="row" spacing={1}>
