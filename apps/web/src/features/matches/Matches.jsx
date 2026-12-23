@@ -69,7 +69,7 @@ function Conversation({ id }) {
                 </Typography>
             )}
             {data.messages.map((item) => {
-                const fromMe = item.name === me.name;
+                const fromMe = item.sender_id === me.id;
                 return (
                     <Box
                         key={item.id}
@@ -132,7 +132,7 @@ export default function Matches() {
     const { data, error } = useLoad('/matches', revision);
     const action = useAction();
     const me = currentUser();
-    if (me?.role !== 'student') return <SignInFirst>to see your matches.</SignInFirst>;
+    if (me?.role !== 'member') return <SignInFirst>to see your matches.</SignInFirst>;
     async function answer(item, choice) {
         const result = await api('/matches/' + item.id + '/' + choice, { method: 'POST' });
         reload(revision + 1);
@@ -201,7 +201,7 @@ export default function Matches() {
                 <Typography variant="h2">Chats</Typography>
                 {matched?.length === 0 && (
                     <Typography variant="body2" color="text.secondary">
-                        When you and another student both agree, a chat opens here.
+                        When you and another person both agree, a chat opens here.
                     </Typography>
                 )}
                 {matched?.length > 0 && (

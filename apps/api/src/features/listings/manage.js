@@ -1,11 +1,11 @@
 import { Router } from 'express';
 import { database } from '../../shared/database.js';
 import { signedIn, requireRole } from '../../shared/auth.js';
-import { blocked } from '../../shared/visibility.js';
+import { blocked, firstName } from '../../shared/visibility.js';
 import { fitsFlare, lifestyleChoices } from '../flares/match.js';
 
 const router = Router();
-router.use(signedIn, requireRole('student'));
+router.use(signedIn, requireRole('member'));
 router.get('/', async (request, response) => {
     const { rows } = await database.query(
         `select l.*,
@@ -75,7 +75,7 @@ router.post('/:id/filled', async (request, response) => {
     response.json(rows[0]);
 });
 
-// Students whose Room Flare fits this post, so the poster can invite them.
+// People whose Room Flare fits this post, so the poster can invite them.
 router.get('/:id/fits', async (request, response) => {
     const { rows: posts } = await database.query(
         'select * from roomflare.listings where owner_id=$1 and id=$2',
@@ -83,7 +83,7 @@ router.get('/:id/fits', async (request, response) => {
     );
     if (!posts.length) return response.status(404).json({ error: 'Post not found.' });
     const { rows } = await database.query(
-        `select f.*, p.name, p.gender, i.status as interest, i.id as interest_id,
+        `select f.*, ${firstName('p')} as name, p.gender, i.status as interest, i.id as interest_id,
         i.started_by = $1 as started_by_me from roomflare.flares f
         join roomflare.profiles p on p.id=f.student_id
         left join roomflare.interests i on i.listing_id=$2 and i.student_id=f.student_id

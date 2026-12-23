@@ -171,7 +171,7 @@ export default function Explore() {
                         <Compass />
                         <Typography variant="h3">No posts yet</Typography>
                         <Typography color="text.secondary">
-                            Rooms, sublets and housemate posts will show here once students add them.
+                            Rooms, sublets and housemate posts will show here once people add them.
                         </Typography>
                     </Panel>
                 )}

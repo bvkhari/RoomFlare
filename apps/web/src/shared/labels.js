@@ -4,9 +4,9 @@ export const kindLabels = {
     housemate: 'Housemate wanted',
 };
 export const genderLabels = {
-    any: 'Any student',
-    female: 'Female students only',
-    male: 'Male students only',
+    any: 'Anyone',
+    female: 'Female only',
+    male: 'Male only',
 };
 export const areaChoices = [
     ['', 'Anywhere in Desa Ilmu'],

@@ -1,14 +1,14 @@
 import { Router } from 'express';
 import { database } from '../../shared/database.js';
 import { signedIn, requireRole } from '../../shared/auth.js';
-import { visiblePost, blocked } from '../../shared/visibility.js';
+import { visiblePost, blocked, firstName } from '../../shared/visibility.js';
 
-// A match means both students agree to talk. One side says "Interested" (or the poster
-// invites a student), the other side accepts, and only then does a chat open.
+// A match means both people agree to talk. One side says "Interested" (or the poster
+// invites someone), the other side accepts, and only then does a chat open.
 const router = Router();
-router.use(signedIn, requireRole('student'));
+router.use(signedIn, requireRole('member'));
 
-const mine = `select i.*, l.title, l.owner_id, seeker.name as seeker, poster.name as poster,
+const mine = `select i.*, l.title, l.owner_id, ${firstName('seeker')} as seeker, ${firstName('poster')} as poster,
     c.id as conversation_id from roomflare.interests i
     join roomflare.listings l on l.id=i.listing_id
     join roomflare.profiles seeker on seeker.id=i.student_id
@@ -30,7 +30,7 @@ async function start(request, response, studentId) {
         select l.id, $2::uuid, $3::uuid from roomflare.listings l
         where l.id=$1 and ${visiblePost} and l.owner_id <> $2::uuid
         and ($3::uuid = $2::uuid or l.owner_id = $3::uuid)
-        and exists (select 1 from roomflare.profiles s where s.id=$2::uuid and s.role='student')
+        and exists (select 1 from roomflare.profiles s where s.id=$2::uuid and s.role='member')
         and not ${blocked('$2::uuid', 'l.owner_id')}
         on conflict (listing_id, student_id) do nothing returning *`,
         [request.body.listingId, studentId, request.user.id],
@@ -49,10 +49,10 @@ async function start(request, response, studentId) {
     response.json(interest);
 }
 
-// A student looking for a room says they are interested in a post.
+// Someone looking for a room says they are interested in a post.
 router.post('/', (request, response) => start(request, response, request.user.id));
 
-// A poster invites a student whose Room Flare fits their post.
+// A poster invites someone whose Room Flare fits their post.
 router.post('/invite', (request, response) =>
     start(request, response, String(request.body.studentId || '')),
 );

@@ -24,7 +24,7 @@ test('a missing session cannot access a private route', async () => {
 test('only the moderator can perform a moderator action', () => {
     const reply = response();
     const check = requireRole('moderator');
-    check({ user: { role: 'student' } }, reply, () => assert.fail('accepted student'));
+    check({ user: { role: 'member' } }, reply, () => assert.fail('accepted member'));
     assert.equal(reply.code, 403);
     let accepted = false;
     check({ user: { role: 'moderator' } }, response(), () => {

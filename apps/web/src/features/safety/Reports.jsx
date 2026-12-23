@@ -26,7 +26,7 @@ export default function Reports() {
             <Typography variant="h1">Reports</Typography>
             <Panel>
                 <Typography>
-                    Students report posts that look wrong or unsafe. Hide a post to take it off
+                    People report posts that look wrong or unsafe. Hide a post to take it off
                     RoomFlare, or dismiss the report if the post is fine. Moderators do not read
                     private chats.
                 </Typography>

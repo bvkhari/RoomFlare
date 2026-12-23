@@ -1,6 +1,6 @@
 import fs from 'node:fs/promises';
 import { database } from '../apps/api/src/shared/database.js';
-import { demoAccounts, demoEmail, universityEmail } from './demo-accounts.js';
+import { demoAccounts, demoEmail } from './demo-accounts.js';
 
 const connection = await database.connect();
 try {
@@ -13,8 +13,8 @@ try {
         if (!rows.length) throw new Error('Run the account seed first.');
         ids[account.name] = rows[0].id;
         await connection.query(
-            'update roomflare.profiles set name=$2, role=$3, gender=$4, university_email=$5 where id=$1',
-            [rows[0].id, account.name, account.role, account.gender, universityEmail(account)],
+            'update roomflare.profiles set name=$2, role=$3, gender=$4 where id=$1',
+            [rows[0].id, account.name, account.role, account.gender],
         );
     }
     const people = Object.values(ids);
@@ -38,7 +38,7 @@ try {
     // Amir needs the cheapest place he can find, anywhere in Desa Ilmu.
     await connection.query(
         `insert into roomflare.flares (student_id,max_rent,area,move_in,housemates,needs,note) values
-        ($1,300,'UNIMAS East Campus',current_date+14,'any','{Non-smoking}','Second-year student, early riser.'),
+        ($1,300,'UNIMAS East Campus',current_date+14,'any','{Non-smoking}','Early riser.'),
         ($2,200,'',current_date+7,'any','{}','Happy to share a room.')`,
         [ids.Aina, ids.Amir],
     );

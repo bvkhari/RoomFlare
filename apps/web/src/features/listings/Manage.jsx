@@ -40,7 +40,7 @@ const empty = () => ({
 const labels = {
     title: 'Title',
     area: 'General area (no exact address)',
-    transit: 'Getting to campus (e.g. 5 min walk)',
+    transit: 'Getting to UNIMAS (e.g. 5 min walk)',
     rent: 'Monthly rent (RM)',
     facilities: 'Facilities (e.g. Wi-Fi, air-conditioning)',
     rules: 'House rules',
@@ -124,7 +124,7 @@ export default function Manage() {
     const [open, setOpen] = useState(null);
     const { data, error } = useLoad('/listings/manage', revision);
     const action = useAction();
-    if (currentUser()?.role !== 'student') return <SignInFirst>to post a room.</SignInFirst>;
+    if (currentUser()?.role !== 'member') return <SignInFirst>to post a room.</SignInFirst>;
     async function save() {
         await api('/listings/manage' + (room.id ? '/' + room.id : ''), {
             method: room.id ? 'PUT' : 'POST',
@@ -199,7 +199,7 @@ export default function Manage() {
                                     color="secondary"
                                     onClick={() => setOpen(open === item.id ? null : item.id)}
                                 >
-                                    Students who fit
+                                    People who fit
                                 </Button>
                             </Stack>
                         </Row>
@@ -279,7 +279,7 @@ export default function Manage() {
                     value={room.published ? 'public' : 'hidden'}
                     onChange={(e) => setRoom({ ...room, published: e.target.value === 'public' })}
                 >
-                    <MenuItem value="public">Yes, show it to students</MenuItem>
+                    <MenuItem value="public">Yes, show it to everyone</MenuItem>
                     <MenuItem value="hidden">No, keep it as a draft</MenuItem>
                 </TextField>
                 <Stack direction="row" spacing={1.25}>

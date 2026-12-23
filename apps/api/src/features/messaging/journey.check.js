@@ -27,7 +27,7 @@ export async function checkMatchAndChat(call, room, aina, daniel) {
     await call('landlord', 'POST', chat, { message: 'Hello again.' }, 201);
 }
 
-// The poster invites a student whose Room Flare fits, and the student says yes.
+// The poster invites someone whose Room Flare fits, and that person says yes.
 export async function checkInvite(call, room, amir) {
     await call('tenant-two', 'PUT', '/flares', {
         max_rent: room.rent,

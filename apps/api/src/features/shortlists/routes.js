@@ -3,7 +3,7 @@ import { database } from '../../shared/database.js';
 import { signedIn, requireRole } from '../../shared/auth.js';
 
 const router = Router();
-router.use(signedIn, requireRole('student'));
+router.use(signedIn, requireRole('member'));
 router.get('/', async (request, response) => {
     const { rows } = await database.query(
         'select l.* from roomflare.listings l join roomflare.shortlists s on s.listing_id=l.id where s.tenant_id=$1 and l.published and not l.filled and not l.hidden order by l.id',

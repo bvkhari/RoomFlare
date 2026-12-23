@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import { database } from '../apps/api/src/shared/database.js';
-import { demoAccounts, demoEmail, demoPassword, universityEmail } from './demo-accounts.js';
+import { demoAccounts, demoEmail, demoPassword } from './demo-accounts.js';
 
 const admin = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY, {
     auth: { persistSession: false, autoRefreshToken: false },
@@ -19,10 +19,9 @@ for (const account of demoAccounts) {
         id = data.user.id;
     }
     await database.query(
-        `insert into roomflare.profiles (id, name, role, gender, university_email) values ($1,$2,$3,$4,$5)
-        on conflict (id) do update set name=excluded.name, role=excluded.role, gender=excluded.gender,
-        university_email=excluded.university_email`,
-        [id, account.name, account.role, account.gender, universityEmail(account)],
+        `insert into roomflare.profiles (id, name, role, gender) values ($1,$2,$3,$4)
+        on conflict (id) do update set name=excluded.name, role=excluded.role, gender=excluded.gender`,
+        [id, account.name, account.role, account.gender],
     );
 }
 await database.end();

@@ -5,7 +5,7 @@ import Button from '@mui/material/Button';
 import Chip from '@mui/material/Chip';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-import { ArrowLeft, GraduationCap, Footprints, CalendarDays, Users, BadgeCheck } from 'lucide-react';
+import { ArrowLeft, MapPin, Footprints, CalendarDays, Users } from 'lucide-react';
 import { useLoad } from '../../shared/useLoad.js';
 import { kindLabels, genderLabels, showDate } from '../../shared/labels.js';
 import SafetyNote from '../../shared/SafetyNote.jsx';
@@ -45,7 +45,7 @@ export default function RoomDetails() {
             </Page>
         );
     const mine = user && room.owner_id === user.id;
-    const student = user?.role === 'student' && !mine;
+    const visitor = user?.role === 'member' && !mine;
     return (
         <Page>
             <Button component={RouterLink} to="/" color="secondary" startIcon={<ArrowLeft size={16} />} sx={{ mb: 2 }}>
@@ -70,27 +70,22 @@ export default function RoomDetails() {
                             / month
                         </Typography>
                     </Typography>
-                    <Fact icon={<GraduationCap size={18} />}>
+                    <Fact icon={<MapPin size={18} />}>
                         {room.area}, near {room.campus}
                     </Fact>
                     <Fact icon={<Footprints size={18} />}>{room.transit}</Fact>
                     <Fact icon={<CalendarDays size={18} />}>Free from {showDate(room.available_from)}</Fact>
                     <Fact icon={<Users size={18} />}>{genderLabels[room.gender]}</Fact>
-                    <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
-                        <Typography>Posted by {room.poster}</Typography>
-                        {room.email_confirmed && (
-                            <Chip color="success" variant="outlined" icon={<BadgeCheck size={14} />} label="University email confirmed" />
-                        )}
-                    </Stack>
+                    <Typography>Posted by {room.poster}</Typography>
                     <Typography variant="body2" color="text.secondary">
                         The exact address is shared only after you match and agree to talk.
                     </Typography>
                     {!user && (
                         <Button component={RouterLink} to="/account" variant="contained">
-                            Sign in to say you are interested
+                            Sign in or sign up to say you are interested
                         </Button>
                     )}
-                    {student && (
+                    {visitor && (
                         <Stack direction="row" spacing={1.25} sx={{ flexWrap: 'wrap', alignItems: 'flex-start' }}>
                             <Interested id={room.id} onChange={() => reload(revision + 1)} />
                             <SaveRoom id={room.id} />
@@ -116,7 +111,7 @@ export default function RoomDetails() {
                 <Typography>{room.rules}</Typography>
                 <SafetyNote />
             </Panel>
-            {student && (
+            {visitor && (
                 <>
                     <RequestViewing id={room.id} key={revision} />
                     <ReportPost id={room.id} />
