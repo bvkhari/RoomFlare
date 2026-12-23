@@ -1,12 +1,12 @@
 import { Router } from 'express';
 import { database } from '../../shared/database.js';
-import { visiblePost } from '../../shared/visibility.js';
+import { visiblePost, firstName } from '../../shared/visibility.js';
 import { sortMatches } from '../flares/match.js';
 import manage from './manage.js';
 
 const router = Router();
 router.use('/manage', manage);
-export const postColumns = `l.*, p.name as poster, p.university_email is not null as email_confirmed`;
+export const postColumns = `l.*, ${firstName('p')} as poster`;
 router.get('/', async (request, response) => {
     const { rows } = await database.query(
         `select ${postColumns} from roomflare.listings l

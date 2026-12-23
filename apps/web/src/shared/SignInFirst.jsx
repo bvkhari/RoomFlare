@@ -9,7 +9,7 @@ export default function SignInFirst({ children }) {
         <Page>
             <Alert severity="info">
                 <Link component={RouterLink} to="/account">
-                    Sign in as a student
+                    Sign in or sign up
                 </Link>{' '}
                 {children}
             </Alert>

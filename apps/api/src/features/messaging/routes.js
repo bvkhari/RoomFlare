@@ -5,7 +5,7 @@ import { blocked } from '../../shared/visibility.js';
 
 // Chats open only after a match (see features/matches).
 const router = Router();
-router.use(signedIn, requireRole('student'));
+router.use(signedIn, requireRole('member'));
 const memberRooms = `select c.*, l.title, l.owner_id, p.name as seeker, owner.name as poster,
     ${blocked('c.tenant_id', 'l.owner_id')} as blocked,
     exists (select 1 from roomflare.blocks b where b.blocker_id=$1

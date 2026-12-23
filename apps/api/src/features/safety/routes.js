@@ -5,8 +5,8 @@ import { signedIn, requireRole } from '../../shared/auth.js';
 const router = Router();
 router.use(signedIn);
 
-// Any student can report a wrong or unsafe post.
-router.post('/reports', requireRole('student'), async (request, response) => {
+// Any member can report a wrong or unsafe post.
+router.post('/reports', requireRole('member'), async (request, response) => {
     const reason = String(request.body.reason || '').trim();
     if (!reason || reason.length > 500)
         return response.status(400).json({ error: 'Say what is wrong with this post.' });
@@ -53,8 +53,8 @@ router.post('/reports/:id/:decision', requireRole('moderator'), async (request, 
     response.json({ status });
 });
 
-// Students can block someone so that person cannot contact them.
-router.get('/blocks', requireRole('student'), async (request, response) => {
+// Members can block someone so that person cannot contact them.
+router.get('/blocks', requireRole('member'), async (request, response) => {
     const { rows } = await database.query(
         `select p.id, p.name from roomflare.blocks b join roomflare.profiles p on p.id=b.blocked_id
         where b.blocker_id=$1 order by p.name`,
@@ -62,7 +62,7 @@ router.get('/blocks', requireRole('student'), async (request, response) => {
     );
     response.json(rows);
 });
-router.put('/blocks/:id', requireRole('student'), async (request, response) => {
+router.put('/blocks/:id', requireRole('member'), async (request, response) => {
     if (request.params.id === request.user.id)
         return response.status(400).json({ error: 'You cannot block yourself.' });
     const { rows } = await database.query(
@@ -72,7 +72,7 @@ router.put('/blocks/:id', requireRole('student'), async (request, response) => {
     );
     response.json({ blocked: true, changed: rows.length > 0 });
 });
-router.delete('/blocks/:id', requireRole('student'), async (request, response) => {
+router.delete('/blocks/:id', requireRole('member'), async (request, response) => {
     await database.query('delete from roomflare.blocks where blocker_id=$1 and blocked_id::text=$2', [
         request.user.id,
         request.params.id,

@@ -6,7 +6,7 @@ import { postColumns } from '../listings/routes.js';
 import { fitsFlare, lifestyleChoices, sortMatches } from './match.js';
 
 const router = Router();
-router.use(signedIn, requireRole('student'));
+router.use(signedIn, requireRole('member'));
 async function myFlare(id) {
     const { rows } = await database.query('select * from roomflare.flares where student_id=$1', [id]);
     return rows[0] || null;
@@ -56,7 +56,7 @@ router.delete('/', async (request, response) => {
     await database.query('delete from roomflare.flares where student_id=$1', [request.user.id]);
     response.json({ flare: null });
 });
-// Posts that meet every condition in the student's Room Flare.
+// Posts that meet every condition in the person's Room Flare.
 router.get('/matches', async (request, response) => {
     const flare = await myFlare(request.user.id);
     if (!flare) return response.json([]);

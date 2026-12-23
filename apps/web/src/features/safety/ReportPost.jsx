@@ -16,10 +16,10 @@ const reasons = [
     'Photos do not match the room',
     'Wrong price or details',
     'Looks unsafe or like a scam',
-    'Rude or unfair to some students',
+    'Rude or unfair to some people',
 ];
 
-// Opens a pop-up window where a student picks what is wrong with a post.
+// Opens a pop-up window where a person picks what is wrong with a post.
 export default function ReportPost({ id }) {
     const [open, setOpen] = useState(false);
     const [reason, setReason] = useState(reasons[0]);

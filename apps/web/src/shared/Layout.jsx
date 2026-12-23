@@ -36,7 +36,7 @@ export default function Layout() {
                             <NavButton to="/" icon={<Compass size={17} />}>
                                 Explore
                             </NavButton>
-                            {user?.role === 'student' && (
+                            {user?.role === 'member' && (
                                 <>
                                     <NavButton to="/flare" icon={<Flame size={17} />}>
                                         My Room Flare
@@ -50,7 +50,7 @@ export default function Layout() {
                             {user?.role === 'moderator' && <NavButton to="/reports">Reports</NavButton>}
                             <ThemeSwitch />
                             <Button component={RouterLink} to="/account" variant="outlined" color="secondary" sx={{ ml: 1 }}>
-                                {user?.name || 'Account'}
+                                {user?.name.split(' ')[0] || 'Sign in'}
                             </Button>
                         </Box>
                     </Toolbar>

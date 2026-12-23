@@ -52,7 +52,7 @@ async function makeRoom() {
     created.push(room.id);
     return room;
 }
-// Keep the demo students' own Room Flares as they were before the test.
+// Keep the demo people's own Room Flares as they were before the test.
 const { rows: savedFlares } = await database.query('select * from roomflare.flares');
 try {
     for (const alias of ['tenant', 'tenant-two', 'landlord', 'landlord-two', 'reviewer'])

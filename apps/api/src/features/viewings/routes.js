@@ -4,7 +4,7 @@ import { signedIn, requireRole } from '../../shared/auth.js';
 import { visiblePost } from '../../shared/visibility.js';
 
 const router = Router();
-router.use(signedIn, requireRole('student'));
+router.use(signedIn, requireRole('member'));
 router.get('/', async (request, response) => {
     const { rows } = await database.query(
         `select v.*, l.title, l.owner_id, p.name as seeker, owner.name as poster from roomflare.viewings v
@@ -15,7 +15,7 @@ router.get('/', async (request, response) => {
     );
     response.json(rows);
 });
-// A student can ask to see a room once they have matched with its poster.
+// A member can ask to see a room once they have matched with its poster.
 router.post('/', async (request, response) => {
     const time = new Date(request.body.time);
     if (!Number.isFinite(time.getTime()) || time <= new Date())

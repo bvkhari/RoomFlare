@@ -1,3 +1,5 @@
+import { api } from '../../shared/api.js';
+
 let clientPromise;
 async function connect() {
     // Load the sign-in library only when it is needed, so the first page opens faster.
@@ -23,4 +25,22 @@ export function hasSavedSignIn() {
 }
 export function currentUser() {
     return JSON.parse(sessionStorage.getItem('roomflare-profile') || 'null');
+}
+// Sign in, remember the profile for this browser tab, then open Explore.
+export async function startSession(email, password) {
+    const client = await authClient();
+    const { error } = await client.auth.signInWithPassword({ email: email.trim(), password });
+    if (error)
+        throw new Error(
+            error.code === 'invalid_credentials' ? 'Wrong email or password.' : error.message,
+        );
+    sessionStorage.setItem('roomflare-profile', JSON.stringify(await api('/accounts/me')));
+    window.location.assign('/');
+}
+export async function endSession() {
+    const client = await authClient();
+    const { error } = await client.auth.signOut({ scope: 'local' });
+    if (error) throw error;
+    sessionStorage.removeItem('roomflare-profile');
+    window.location.assign('/');
 }

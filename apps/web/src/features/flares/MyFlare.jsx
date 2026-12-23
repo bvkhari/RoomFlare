@@ -37,7 +37,7 @@ export default function MyFlare() {
         setForm(data.flare ? { ...data.flare, move_in: data.flare.move_in.slice(0, 10) } : blank);
         setEditing(!data.flare);
     }, [data]);
-    if (currentUser()?.role !== 'student') return <SignInFirst>to post a Room Flare.</SignInFirst>;
+    if (currentUser()?.role !== 'member') return <SignInFirst>to post a Room Flare.</SignInFirst>;
     async function save() {
         await api('/flares', { method: 'PUT', body: form });
         setNotice('Your Room Flare is live.');
@@ -102,7 +102,7 @@ export default function MyFlare() {
                     }}
                 >
                     <Typography>
-                        Tell other students what you need. Posters whose room fits can also invite
+                        Tell other people what you need. Posters whose room fits can also invite
                         you. Only your first name, budget, move-in date and needs are shown.
                     </Typography>
                     <TextField
@@ -141,8 +141,8 @@ export default function MyFlare() {
                         onChange={(e) => setForm({ ...form, housemates: e.target.value })}
                     >
                         <MenuItem value="any">Anyone</MenuItem>
-                        <MenuItem value="female">Female students only</MenuItem>
-                        <MenuItem value="male">Male students only</MenuItem>
+                        <MenuItem value="female">Female only</MenuItem>
+                        <MenuItem value="male">Male only</MenuItem>
                     </TextField>
                     <CheckList
                         label="Must have"
