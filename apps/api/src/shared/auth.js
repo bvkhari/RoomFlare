@@ -25,7 +25,7 @@ export async function signedIn(request, response, next) {
     const id = await userIdFor(token);
     if (!id) return response.status(401).json({ error: 'Sign in again to continue.' });
     const { rows } = await database.query('select * from roomflare.profiles where id = $1', [id]);
-    if (!rows.length) return response.status(403).json({ error: 'Choose a demo account.' });
+    if (!rows.length) return response.status(403).json({ error: 'This account has no RoomFlare profile.' });
     request.user = rows[0];
     next();
 }

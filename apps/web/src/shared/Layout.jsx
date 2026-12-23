@@ -50,7 +50,7 @@ export default function Layout() {
                             {user?.role === 'moderator' && <NavButton to="/reports">Reports</NavButton>}
                             <ThemeSwitch />
                             <Button component={RouterLink} to="/account" variant="outlined" color="secondary" sx={{ ml: 1 }}>
-                                {user?.name || 'Demo sign in'}
+                                {user?.name || 'Account'}
                             </Button>
                         </Box>
                     </Toolbar>
@@ -61,8 +61,7 @@ export default function Layout() {
             </Suspense>
             <Container component="footer" maxWidth="xl" sx={{ borderTop: 1, borderColor: 'divider', py: 3 }}>
                 <Typography variant="body2" color="text.secondary">
-                    RoomFlare · Desa Ilmu, Kota Samarahan, Sarawak · A class demo with made-up
-                    students and rooms. RoomFlare never holds deposits.
+                    RoomFlare · Desa Ilmu, Kota Samarahan, Sarawak · A class demo. RoomFlare never holds deposits.
                 </Typography>
             </Container>
         </>
