@@ -57,14 +57,14 @@ export default function SignUp() {
             }}
         >
             <Typography color="text.secondary" sx={{ pb: 1 }}>
-                Anyone can join, to find a room or to post one. Any email works.
+                Anyone can join, to find a room, a roommate or a tenant. Any email works.
             </Typography>
             <TextField label="Full name" autoComplete="name" {...field('name', 'Letters only.')} />
             <TextField label="Email" type="email" autoComplete="email" {...field('email')} />
             <TextField
                 select
                 label="Gender"
-                {...field('gender', 'Used to match you with female only or male only homes.')}
+                {...field('gender', 'Shown with your first name if you post about yourself.')}
             >
                 <MenuItem value="female">Female</MenuItem>
                 <MenuItem value="male">Male</MenuItem>

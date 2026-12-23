@@ -4,8 +4,9 @@ import accounts from './features/accounts/routes.js';
 import shortlists from './features/shortlists/routes.js';
 import messaging from './features/messaging/routes.js';
 import viewings from './features/viewings/routes.js';
-import flares from './features/flares/routes.js';
-import matches from './features/matches/routes.js';
+import people from './features/people/routes.js';
+import requests from './features/people/requests.js';
+import { showPhoto } from './features/listings/photos.js';
 import safety from './features/safety/routes.js';
 
 const app = express();
@@ -15,8 +16,9 @@ app.use('/api/accounts', accounts);
 app.use('/api/shortlists', shortlists);
 app.use('/api/messaging', messaging);
 app.use('/api/viewings', viewings);
-app.use('/api/flares', flares);
-app.use('/api/matches', matches);
+app.use('/api/people', people);
+app.use('/api/requests', requests);
+app.get('/api/photos/:photoId', showPhoto);
 app.use('/api/safety', safety);
 app.use('/api', (request, response) => response.status(404).json({ error: 'Page not found.' }));
 app.use((error, request, response, next) => {

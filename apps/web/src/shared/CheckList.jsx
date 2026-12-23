@@ -6,7 +6,9 @@ import FormGroup from '@mui/material/FormGroup';
 import FormLabel from '@mui/material/FormLabel';
 
 // A group of tick boxes. "chosen" is the list of ticked items.
-export default function CheckList({ label, choices, chosen, onToggle }) {
+export default function CheckList({ label, choices, chosen, onChange }) {
+    const toggle = (item) =>
+        onChange(chosen.includes(item) ? chosen.filter((other) => other !== item) : [...chosen, item]);
     return (
         <FormControl component="fieldset">
             <FormLabel component="legend">{label}</FormLabel>
@@ -15,7 +17,7 @@ export default function CheckList({ label, choices, chosen, onToggle }) {
                     <FormControlLabel
                         key={item}
                         label={item}
-                        control={<Checkbox checked={chosen.includes(item)} onChange={() => onToggle(item)} />}
+                        control={<Checkbox checked={chosen.includes(item)} onChange={() => toggle(item)} />}
                     />
                 ))}
             </FormGroup>

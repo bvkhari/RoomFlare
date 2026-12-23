@@ -10,10 +10,13 @@ export async function api(path, options = {}) {
         } = await client.auth.getSession();
         if (session) headers.Authorization = 'Bearer ' + session.access_token;
     }
+    // A photo is sent as it is. Everything else is sent as JSON.
+    const photo = options.body instanceof Blob;
+    if (photo) headers['Content-Type'] = options.body.type;
     const response = await fetch('/api' + path, {
         method: options.method || 'GET',
         headers,
-        body: options.body ? JSON.stringify(options.body) : undefined,
+        body: photo || !options.body ? options.body : JSON.stringify(options.body),
     });
     const data = await response.json();
     if (!response.ok)

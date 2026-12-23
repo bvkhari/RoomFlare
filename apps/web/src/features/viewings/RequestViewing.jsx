@@ -29,7 +29,7 @@ export default function RequestViewing({ id }) {
         >
             <Typography variant="h2">Arrange a viewing</Typography>
             <Typography variant="body2" color="text.secondary">
-                You can ask for a viewing once you and the poster have matched.
+                Message the owner first. Then you can ask to see the room.
             </Typography>
             <TextField
                 label="Preferred date and time (your local time)"

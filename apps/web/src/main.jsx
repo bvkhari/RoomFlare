@@ -8,18 +8,21 @@ import Typography from '@mui/material/Typography';
 import { theme } from './shared/theme.js';
 import Page from './shared/Page.jsx';
 import Panel from './shared/Panel.jsx';
-import Explore from './features/listings/Explore.jsx';
+import Rooms from './features/listings/Rooms.jsx';
 import Layout from './shared/Layout.jsx';
 import './style.css';
 
 // Other screens load only when someone opens them, so the first page opens faster.
 const RoomDetails = lazy(() => import('./features/listings/RoomDetails.jsx'));
+const PostRoom = lazy(() => import('./features/listings/PostRoom.jsx'));
+const People = lazy(() => import('./features/people/People.jsx'));
+const PersonDetails = lazy(() => import('./features/people/PersonDetails.jsx'));
+const PostPerson = lazy(() => import('./features/people/PostPerson.jsx'));
+const MyPosts = lazy(() => import('./features/posts/MyPosts.jsx'));
+const Chats = lazy(() => import('./features/chats/Chats.jsx'));
 const Account = lazy(() => import('./features/accounts/Account.jsx'));
-const Manage = lazy(() => import('./features/listings/Manage.jsx'));
 const Saved = lazy(() => import('./features/shortlists/Saved.jsx'));
-const Matches = lazy(() => import('./features/matches/Matches.jsx'));
 const Viewings = lazy(() => import('./features/viewings/Viewings.jsx'));
-const MyFlare = lazy(() => import('./features/flares/MyFlare.jsx'));
 const Reports = lazy(() => import('./features/safety/Reports.jsx'));
 
 function App() {
@@ -29,7 +32,7 @@ function App() {
             <BrowserRouter>
             <Routes>
                 <Route element={<Layout />}>
-                    <Route path="/" element={<Explore />} />
+                    <Route path="/" element={<Rooms />} />
                     <Route
                         path="*"
                         element={
@@ -38,7 +41,7 @@ function App() {
                                     <Typography variant="h1">Page not found</Typography>
                                     <div>
                                         <Button component={RouterLink} to="/" variant="contained">
-                                            Explore rooms
+                                            See all rooms
                                         </Button>
                                     </div>
                                 </Panel>
@@ -46,11 +49,14 @@ function App() {
                         }
                     />
                     <Route path="/listing/:id" element={<RoomDetails />} />
+                    <Route path="/people" element={<People />} />
+                    <Route path="/people/:id" element={<PersonDetails />} />
+                    <Route path="/post/room/:id?" element={<PostRoom />} />
+                    <Route path="/post/me" element={<PostPerson />} />
+                    <Route path="/posts" element={<MyPosts />} />
                     <Route path="/account" element={<Account />} />
-                    <Route path="/flare" element={<MyFlare />} />
-                    <Route path="/manage" element={<Manage />} />
                     <Route path="/saved" element={<Saved />} />
-                    <Route path="/matches/:id?" element={<Matches />} />
+                    <Route path="/chats/:id?" element={<Chats />} />
                     <Route path="/viewings" element={<Viewings />} />
                     <Route path="/reports" element={<Reports />} />
                 </Route>

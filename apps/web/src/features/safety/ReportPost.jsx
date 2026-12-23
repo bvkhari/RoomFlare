@@ -12,21 +12,20 @@ import { api } from '../../shared/api.js';
 import { useAction } from '../../shared/useAction.js';
 import ErrorNote from '../../shared/ErrorNote.jsx';
 
-const reasons = [
-    'Photos do not match the room',
-    'Wrong price or details',
-    'Looks unsafe or like a scam',
-    'Rude or unfair to some people',
-];
+const shared = ['Looks unsafe or like a scam', 'Rude or unfair to some people'];
+const roomReasons = ['Photos do not match the room', 'Wrong price or details', ...shared];
+const personReasons = ['Not a real person', 'Wrong or false details', ...shared];
 
 // Opens a pop-up window where a person picks what is wrong with a post.
-export default function ReportPost({ id }) {
+// "post" is { listingId } for a room or { personId } for a person.
+export default function ReportPost({ post }) {
+    const reasons = post.personId ? personReasons : roomReasons;
     const [open, setOpen] = useState(false);
     const [reason, setReason] = useState(reasons[0]);
     const [sent, setSent] = useState(false);
     const action = useAction();
     async function report() {
-        await api('/safety/reports', { method: 'POST', body: { listingId: id, reason } });
+        await api('/safety/reports', { method: 'POST', body: { ...post, reason } });
         setSent(true);
         setOpen(false);
     }

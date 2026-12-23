@@ -1,57 +1,51 @@
 import { Router } from 'express';
 import { database } from '../../shared/database.js';
 import { signedIn, requireRole } from '../../shared/auth.js';
-import { blocked, firstName } from '../../shared/visibility.js';
-import { fitsFlare, lifestyleChoices } from '../flares/match.js';
+import { wholeNumberId } from '../../shared/input.js';
+import { addPhoto, photoList, readPhoto, removePhoto } from './photos.js';
+import { cleanRoom } from './rules.js';
 
+// A person's own room posts. Every query checks owner_id, so nobody can change another
+// person's post.
 const router = Router();
 router.use(signedIn, requireRole('member'));
+router.param('id', wholeNumberId);
+
 router.get('/', async (request, response) => {
     const { rows } = await database.query(
-        `select l.*,
+        `select l.*, ${photoList},
         (select count(*)::int from roomflare.reports r where r.listing_id=l.id and r.status='open') as open_reports
-        from roomflare.listings l where owner_id = $1 order by id`,
+        from roomflare.listings l where l.owner_id = $1 order by l.id desc`,
         [request.user.id],
     );
     response.json(rows);
 });
 
-const kinds = ['room', 'sublet', 'housemate'];
-const genders = ['any', 'female', 'male'];
 async function save(request, response) {
-    const body = request.body;
-    const fields = ['title', 'area', 'campus', 'transit', 'room_type', 'facilities', 'rules'];
-    const values = fields.map((key) => String(body[key] || '').trim());
-    const rent = Number(body.rent);
-    const from = new Date(body.available_from);
-    const lifestyle = Array.isArray(body.lifestyle)
-        ? lifestyleChoices.filter((choice) => body.lifestyle.includes(choice))
-        : [];
-    if (
-        values.some((value) => !value || value.length > 500) ||
-        !Number.isSafeInteger(rent) ||
-        rent < 1 ||
-        rent > 100000 ||
-        !kinds.includes(body.kind) ||
-        !genders.includes(body.gender) ||
-        !Number.isFinite(from.getTime())
-    ) {
+    const room = cleanRoom(request.body);
+    if (!room)
         return response
             .status(400)
             .json({ error: 'Fill in every field and enter a positive monthly rent.' });
-    }
-    values.push(
-        rent,
-        body.kind,
-        body.gender,
-        from.toISOString().slice(0, 10),
-        lifestyle,
-        body.published !== false,
+    const values = [
+        room.title,
+        room.area,
+        room.campus,
+        room.transit,
+        room.room_type,
+        room.facilities,
+        room.rules,
+        room.rent,
+        room.kind,
+        room.gender,
+        room.available_from,
+        room.lifestyle,
+        room.published,
         request.user.id,
-    );
+    ];
     let sql = `insert into roomflare.listings
-        (title,area,campus,transit,room_type,facilities,rules,rent,kind,gender,available_from,lifestyle,published,owner_id,image)
-        values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,'/rooms/park.jpg') returning *`;
+        (title,area,campus,transit,room_type,facilities,rules,rent,kind,gender,available_from,lifestyle,published,owner_id)
+        values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) returning *`;
     if (request.params.id) {
         sql = `update roomflare.listings set title=$1,area=$2,campus=$3,transit=$4,room_type=$5,facilities=$6,
             rules=$7,rent=$8,kind=$9,gender=$10,available_from=$11,lifestyle=$12,published=$13
@@ -69,41 +63,12 @@ router.put('/:id', save);
 router.post('/:id/filled', async (request, response) => {
     const { rows } = await database.query(
         'update roomflare.listings set filled=$1 where owner_id=$2 and id=$3 returning *',
-        [request.body.filled !== false, request.user.id, request.params.id],
+        [request.body?.filled !== false, request.user.id, request.params.id],
     );
     if (!rows.length) return response.status(404).json({ error: 'Post not found.' });
     response.json(rows[0]);
 });
 
-// People whose Room Flare fits this post, so the poster can invite them.
-router.get('/:id/fits', async (request, response) => {
-    const { rows: posts } = await database.query(
-        'select * from roomflare.listings where owner_id=$1 and id=$2',
-        [request.user.id, request.params.id],
-    );
-    if (!posts.length) return response.status(404).json({ error: 'Post not found.' });
-    const { rows } = await database.query(
-        `select f.*, ${firstName('p')} as name, p.gender, i.status as interest, i.id as interest_id,
-        i.started_by = $1 as started_by_me from roomflare.flares f
-        join roomflare.profiles p on p.id=f.student_id
-        left join roomflare.interests i on i.listing_id=$2 and i.student_id=f.student_id
-        where f.student_id <> $1 and not ${blocked('$1', 'f.student_id')}`,
-        [request.user.id, posts[0].id],
-    );
-    response.json(
-        rows
-            .filter((flare) => fitsFlare(posts[0], flare, flare))
-            .map(({ student_id, name, max_rent, move_in, needs, note, interest, interest_id, started_by_me }) => ({
-                student_id,
-                name,
-                max_rent,
-                move_in,
-                needs,
-                note,
-                interest,
-                interest_id,
-                started_by_me,
-            })),
-    );
-});
+router.post('/:id/photos', readPhoto, addPhoto);
+router.delete('/:id/photos/:photoId', removePhoto);
 export default router;
