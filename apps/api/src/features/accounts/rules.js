@@ -13,8 +13,8 @@ export const signUpRules = {
         message: 'Choose one.',
     },
     password: {
-        test: (value) => /^(?=.*[A-Z])(?=.*[0-9])(?=.*[^A-Za-z0-9])\S{6,8}$/.test(value),
-        message: 'Use 6 to 8 characters with a capital letter, a number and a symbol. No spaces.',
+        test: (value) => /^\S{6,8}$/.test(value),
+        message: 'Use 6 to 8 characters. No spaces.',
     },
 };
 

@@ -16,9 +16,9 @@ test('a full name has letters only', () => {
     for (const name of ['', 'Siti2', 'Siti  Aminah', '<script>', "x'; drop table"])
         assert.deepEqual(wrong({ name }), ['name']);
 });
-test('a password has 6 to 8 characters, a capital letter, a number and a symbol', () => {
-    for (const password of ['Room#2', 'Room#265']) assert.deepEqual(wrong({ password }), []);
-    for (const password of ['Ro#26', 'Room#2656', 'room#26', 'Room#ab', 'Room265', 'Ro m#26', undefined])
+test('a password has 6 to 8 characters and no spaces', () => {
+    for (const password of ['roomie', 'roommate', '123456', 'Room#26']) assert.deepEqual(wrong({ password }), []);
+    for (const password of ['rooms', 'roommates', 'ro omie', undefined])
         assert.deepEqual(wrong({ password }), ['password']);
 });
 test('a role that is sent with the form is ignored', () => {
