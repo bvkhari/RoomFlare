@@ -8,9 +8,7 @@ import MenuItem from '@mui/material/MenuItem';
 import Paper from '@mui/material/Paper';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
-import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
-import { Zap } from 'lucide-react';
 import { api } from '../../shared/api.js';
 import { useLoad } from '../../shared/useLoad.js';
 import { useAction } from '../../shared/useAction.js';
@@ -168,7 +166,6 @@ export default function Manage() {
                                     <strong>{item.title}</strong> · {kindLabels[item.kind]} · RM {item.rent}
                                 </Typography>
                                 {postStatus(item)}
-                                {item.boosted && <Chip color="primary" icon={<Zap size={12} />} label="Boosted" />}
                                 {item.open_reports > 0 && <Chip color="error" variant="outlined" label="Reported" />}
                             </Stack>
                             <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap' }}>
@@ -197,21 +194,6 @@ export default function Manage() {
                                 >
                                     {item.filled ? 'Open again' : 'Mark as filled'}
                                 </Button>
-                                {!item.hidden && !item.filled && (
-                                    <Tooltip title="Pretend payment. No money is taken.">
-                                        <span>
-                                            <Button
-                                                variant="contained"
-                                                size="small"
-                                                startIcon={<Zap size={15} />}
-                                                disabled={action.busy}
-                                                onClick={() => action.act(() => post(item.id + '/boost'))}
-                                            >
-                                                {item.boosted ? 'Add 7 more days' : 'FlareBoost · RM10'}
-                                            </Button>
-                                        </span>
-                                    </Tooltip>
-                                )}
                                 <Button
                                     size="small"
                                     color="secondary"
@@ -226,10 +208,6 @@ export default function Manage() {
                         </Collapse>
                     </Stack>
                 ))}
-                <Typography variant="body2" color="text.secondary">
-                    FlareBoost is pretend in this demo: no money is taken. It shows your post first
-                    for 7 days, but only to students whose budget and needs it already fits.
-                </Typography>
             </Panel>
             <Panel
                 component="form"

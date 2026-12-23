@@ -8,7 +8,7 @@ import Chip from '@mui/material/Chip';
 import Divider from '@mui/material/Divider';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-import { MapPin, Footprints, ArrowUpRight, Users, Zap } from 'lucide-react';
+import { MapPin, Footprints, ArrowUpRight, Users } from 'lucide-react';
 import { kindLabels, genderLabels, interestLabel } from '../../shared/labels.js';
 
 function Line({ icon, children }) {
@@ -23,7 +23,7 @@ function Line({ icon, children }) {
 export default function RoomCard({ room }) {
     const status = interestLabel(room);
     return (
-        <Card component="article" sx={{ borderRadius: 4, borderColor: room.boosted ? 'primary.main' : 'divider' }}>
+        <Card component="article" sx={{ borderRadius: 4 }}>
             <CardActionArea component={RouterLink} to={'/listing/' + room.id}>
                 <CardMedia
                     component="img"
@@ -36,14 +36,6 @@ export default function RoomCard({ room }) {
                     label={kindLabels[room.kind] || room.room_type}
                     sx={(theme) => ({ position: 'absolute', top: 12, left: 12, bgcolor: '#fffdf7f2', fontWeight: 600, ...theme.applyStyles('dark', { bgcolor: '#24201cf2' }) })}
                 />
-                {room.boosted && (
-                    <Chip
-                        icon={<Zap size={12} />}
-                        label="Boosted"
-                        color="primary"
-                        sx={{ position: 'absolute', top: 12, right: 12, fontWeight: 700 }}
-                    />
-                )}
                 <CardContent>
                     <Stack spacing={0.5}>
                         <Line icon={<MapPin size={14} />}>Near {room.campus}</Line>

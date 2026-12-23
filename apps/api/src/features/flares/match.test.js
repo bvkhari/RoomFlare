@@ -34,15 +34,14 @@ test('area, move-in date, gender and living needs must all fit', () => {
     assert.ok(!fitsFlare({ ...room, lifestyle: [] }, flare, aina));
 });
 
-test('boosted posts come first, then the cheapest', () => {
-    const later = new Date(Date.now() + 86400000).toISOString();
+test('the cheapest posts come first, then the oldest', () => {
     const list = sortMatches([
+        { id: 2, rent: 200 },
         { id: 1, rent: 200 },
-        { id: 2, rent: 240, boosted_until: later },
         { id: 3, rent: 150 },
     ]);
     assert.deepEqual(
         list.map((item) => item.id),
-        [2, 3, 1],
+        [3, 1, 2],
     );
 });

@@ -7,7 +7,7 @@ export const lifestyleChoices = [
 ];
 
 // Decide whether a post fits a student's Room Flare. Every condition must hold:
-// a room above the budget is never shown as a match, however it is boosted.
+// a room above the budget is never shown as a match.
 export function fitsFlare(listing, flare, student) {
     const reasons = whyNot(listing, flare, student);
     return reasons.length === 0;
@@ -31,9 +31,7 @@ function day(value) {
     return new Date(value).toISOString().slice(0, 10);
 }
 
-// Boosted posts go first, then the cheapest.
-export function sortMatches(listings, now = new Date()) {
-    const boosted = (listing) =>
-        Boolean(listing.boosted_until && new Date(listing.boosted_until) > now);
-    return [...listings].sort((a, b) => boosted(b) - boosted(a) || a.rent - b.rent || a.id - b.id);
+// The cheapest posts go first.
+export function sortMatches(listings) {
+    return [...listings].sort((a, b) => a.rent - b.rent || a.id - b.id);
 }

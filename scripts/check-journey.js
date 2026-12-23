@@ -65,7 +65,7 @@ try {
     await checkFilled(call, room);
     await checkReports(call, room);
     console.log(
-        'Passed posts, Room Flare matching, interested/accept, invites, chat, viewings, blocking, FlareBoost, filled posts and reports.',
+        'Passed posts, Room Flare matching, interested/accept, invites, chat, viewings, blocking, filled posts and reports.',
     );
 } finally {
     await database.query('delete from roomflare.listings where id=any($1::int[]) and title=$2', [
