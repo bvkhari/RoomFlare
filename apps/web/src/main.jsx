@@ -23,6 +23,7 @@ const Chats = lazy(() => import('./features/chats/Chats.jsx'));
 const Account = lazy(() => import('./features/accounts/Account.jsx'));
 const Saved = lazy(() => import('./features/shortlists/Saved.jsx'));
 const Viewings = lazy(() => import('./features/viewings/Viewings.jsx'));
+const Users = lazy(() => import('./features/admin/Users.jsx'));
 const Reports = lazy(() => import('./features/safety/Reports.jsx'));
 
 function App() {
@@ -59,6 +60,7 @@ function App() {
                     <Route path="/chats/:id?" element={<Chats />} />
                     <Route path="/viewings" element={<Viewings />} />
                     <Route path="/reports" element={<Reports />} />
+                    <Route path="/users" element={<Users />} />
                 </Route>
             </Routes>
             </BrowserRouter>

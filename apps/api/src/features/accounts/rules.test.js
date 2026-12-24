@@ -22,5 +22,5 @@ test('a password has 6 to 8 characters and no spaces', () => {
         assert.deepEqual(wrong({ password }), ['password']);
 });
 test('a role that is sent with the form is ignored', () => {
-    assert.equal('role' in cleanSignUp({ ...good, role: 'moderator' }), false);
+    assert.equal('role' in cleanSignUp({ ...good, role: 'admin' }), false);
 });

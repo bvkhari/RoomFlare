@@ -24,8 +24,8 @@ router.post('/reports', requireRole('member'), async (request, response) => {
     response.status(201).json(rows[0]);
 });
 
-// The moderator reviews open reports.
-router.get('/reports', requireRole('moderator'), async (request, response) => {
+// The admin reviews open reports.
+router.get('/reports', requireRole('admin'), async (request, response) => {
     const { rows } = await database.query(
         `select r.id, r.reason, r.created_at, r.listing_id, r.person_id, l.title,
         coalesce(l.hidden, pe.hidden) as hidden, reporter.name as reporter, poster.name as poster
@@ -38,7 +38,7 @@ router.get('/reports', requireRole('moderator'), async (request, response) => {
     );
     response.json(rows);
 });
-router.post('/reports/:reportId/:decision', requireRole('moderator'), async (request, response) => {
+router.post('/reports/:reportId/:decision', requireRole('admin'), async (request, response) => {
     const { reportId, decision } = request.params;
     if (!['hide', 'dismiss'].includes(decision))
         return response.status(400).json({ error: 'Choose hide or dismiss.' });

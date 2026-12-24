@@ -15,6 +15,7 @@ import { signInLink } from '../../shared/SignInFirst.jsx';
 import RequestViewing from '../viewings/RequestViewing.jsx';
 import SaveRoom from '../shortlists/SaveRoom.jsx';
 import ReportPost from '../safety/ReportPost.jsx';
+import AdminTools from '../admin/AdminTools.jsx';
 import { currentUser } from '../accounts/session.js';
 import Gallery from './Gallery.jsx';
 import MessageOwner from './MessageOwner.jsx';
@@ -72,6 +73,9 @@ export default function RoomDetails() {
                             <MessageOwner room={room} />
                             <SaveRoom id={room.id} />
                         </>
+                    )}
+                    {user?.role === 'admin' && (
+                        <AdminTools post={{ listingId: room.id }} ownerId={room.owner_id} ownerName={room.poster} back="/" />
                     )}
                     {mine && (
                         <Button component={RouterLink} to={'/post/room/' + room.id} variant="outlined" color="secondary">

@@ -21,7 +21,7 @@ function Status({ post }) {
     return (
         <>
             {post.hidden ? (
-                <Chip color="error" label="Hidden by a moderator" />
+                <Chip color="error" label="Hidden by an admin" />
             ) : post.filled ? (
                 <Chip label="Taken" />
             ) : post.published ? (

@@ -54,6 +54,7 @@ function ChatsButton() {
 export default function Layout() {
     const user = currentUser();
     const member = user?.role === 'member';
+    const admin = user?.role === 'admin';
     return (
         <>
             <AppBar position="static" color="inherit" elevation={0} sx={(theme) => ({ borderBottom: 1, borderColor: 'divider', bgcolor: '#fffefa', ...theme.applyStyles('dark', { bgcolor: '#1f1b18' }) })}>
@@ -73,9 +74,10 @@ export default function Layout() {
                                 People
                             </NavButton>
                             {member && <ChatsButton />}
-                            {user?.role === 'moderator' && <NavButton to="/reports">Reports</NavButton>}
+                            {admin && <NavButton to="/reports">Reports</NavButton>}
+                            {admin && <NavButton to="/users">Users</NavButton>}
                             <ThemeSwitch />
-                            {user?.role !== 'moderator' && (
+                            {!admin && (
                                 <LinkMenu
                                     label="Post"
                                     variant="contained"

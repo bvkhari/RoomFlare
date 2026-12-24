@@ -29,7 +29,7 @@ export default function ReportPost({ post }) {
         setSent(true);
         setOpen(false);
     }
-    if (sent) return <Alert severity="success">Thanks. A moderator will look at this post.</Alert>;
+    if (sent) return <Alert severity="success">Thanks. An admin will look at this post.</Alert>;
     return (
         <>
             <Button color="secondary" startIcon={<Flag size={16} />} onClick={() => setOpen(true)}>

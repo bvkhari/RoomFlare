@@ -168,22 +168,60 @@ async function checkReports(listingId, personId) {
     await call('Other', 'GET', '/safety/reports', null, 403);
     for (const post of [{ listingId }, { personId }]) {
         const { id } = await call('Other', 'POST', '/safety/reports', { ...post, reason: 'Not real' }, 201);
-        assert.ok(has(await call('Mod', 'GET', '/safety/reports'), id));
-        await call('Mod', 'POST', '/safety/reports/' + id + '/hide');
+        assert.ok(has(await call('Admin', 'GET', '/safety/reports'), id));
+        await call('Admin', 'POST', '/safety/reports/' + id + '/hide');
     }
     await call(null, 'GET', '/listings/' + listingId, null, 404);
     await call(null, 'GET', '/people/' + personId, null, 404);
 }
 
+async function checkAdmin(listingId, personId) {
+    const ban = '/admin/bans/' + people.Owner.id;
+    // Members and visitors cannot do any of this.
+    await call(null, 'DELETE', '/admin/rooms/' + listingId, null, 401);
+    for (const [method, path] of [
+        ['GET', '/admin/users'],
+        ['DELETE', '/admin/rooms/' + listingId],
+        ['DELETE', '/admin/people/' + personId],
+        ['PUT', ban],
+        ['DELETE', ban],
+    ])
+        await call('Other', method, path, null, 403);
+
+    // A ban stops the account and hides its posts. Removing it brings them back.
+    const { id } = await call('Owner', 'POST', '/listings/manage', room);
+    const { id: about } = await call('Owner', 'PUT', '/people/mine', me);
+    assert.equal((await call('Admin', 'GET', '/admin/users')).find((user) => user.id === people.Owner.id).posts, 3);
+    await call('Admin', 'PUT', ban);
+    await call('Owner', 'GET', '/accounts/me', null, 403);
+    await call('Owner', 'POST', '/listings/manage', room, 403);
+    await call(null, 'GET', '/listings/' + id, null, 404);
+    await call(null, 'GET', '/people/' + about, null, 404);
+    assert.ok(!has(await call(null, 'GET', '/listings'), id));
+    await call('Admin', 'DELETE', ban);
+    await call('Owner', 'GET', '/accounts/me');
+    await call(null, 'GET', '/listings/' + id);
+    await call(null, 'GET', '/people/' + about);
+    await call('Admin', 'PUT', '/admin/bans/' + people.Admin.id, null, 404);
+
+    // Deleting works on posts with photos, chats, viewings and reports too.
+    for (const path of ['/admin/rooms/' + id, '/admin/rooms/' + listingId, '/admin/people/' + about, '/admin/people/' + personId]) {
+        await call('Admin', 'DELETE', path);
+        await call('Admin', 'DELETE', path, null, 404);
+    }
+    assert.equal((await call('Owner', 'GET', '/listings/manage')).length, 0);
+}
+
 try {
-    await Promise.all([join('Owner', 'female'), join('Seeker', 'male'), join('Other', 'male'), join('Mod', 'female')]);
-    await database.query("update roomflare.profiles set role='moderator' where id=$1", [people.Mod.id]);
+    await Promise.all([join('Owner', 'female'), join('Seeker', 'male'), join('Other', 'male'), join('Admin', 'female')]);
+    await database.query("update roomflare.profiles set role='admin' where id=$1", [people.Admin.id]);
     const listingId = await checkRooms();
     const personId = await checkPeople();
     await checkReports(listingId, personId);
+    await checkAdmin(listingId, personId);
     for (const path of ['/listings/1%20or%201=1', '/people/99999999999', '/photos/x', '/nothing'])
         await call(null, 'GET', path, null, 404);
-    console.log('Passed: rooms, photos, messages, viewings, people, requests, chats, blocking and reports.');
+    console.log('Passed: rooms, photos, messages, viewings, people, requests, chats, blocking, reports, deleting and banning.');
 } finally {
     // Only the accounts made by this run. Their email holds this run's random code.
     const { rows } = await database.query('select id from auth.users where email like $1', [
