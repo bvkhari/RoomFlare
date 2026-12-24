@@ -14,8 +14,9 @@ Visitors can browse without an account. Anyone can make an account on the **Acco
 - The sign-up rules are in `apps/api/src/features/accounts/rules.js`. The form and the server both use that file.
 - Supabase's built-in email service sends about 2 emails an hour and only to the project's own team, so sign-up does not send a confirmation email. RoomFlare therefore does not check that an email belongs to the person.
 - The made-up sample profiles sign in with a username and no email, such as `aina`. Behind the scenes the username stands for `aina@example.com`. Their password is not kept in this repository.
-- Everyone who signs up is a `member`. A moderator can only be made in the database: `update roomflare.profiles set role='moderator' where id='...'`.
-- Other people see only the first word of a person's name. Only a moderator sees full names.
+- Everyone who signs up is a `member`. An admin can only be made in the database: `update roomflare.profiles set role='admin' where id='...'`.
+- An admin can delete any post and ban or unban any member, from the post's page or the **Users** page. A banned person cannot use their account, and their posts are hidden until the ban is removed.
+- Other people see only the first word of a person's name. Only an admin sees full names.
 - Photos are JPG, PNG or WebP, up to 1 MB each and 6 for each room. The browser makes them smaller first, which also removes hidden details such as the place. The server checks the first bytes of each file, and only the owner of a post can add or remove its photos. They are kept in the `roomflare.photos` table.
 - People can also save rooms, ask for a viewing after messaging the owner, block someone in a chat and report a post.
 

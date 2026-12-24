@@ -1,5 +1,6 @@
 import express from 'express';
 import { database } from '../../shared/database.js';
+import { ownerBanned } from '../../shared/visibility.js';
 import { maxPhotoBytes, maxPhotos, photoType } from './rules.js';
 
 const uuid = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
@@ -39,13 +40,13 @@ export async function removePhoto(request, response) {
     response.json({ removed: rowCount });
 }
 
-// Anyone can see a photo, unless a moderator has hidden the post.
+// Anyone can see a photo, unless an admin has hidden the post or banned its owner.
 export async function showPhoto(request, response) {
     const { photoId } = request.params;
     const { rows } = uuid.test(photoId)
         ? await database.query(
               `select ph.type, ph.bytes from roomflare.photos ph join roomflare.listings l
-              on l.id=ph.listing_id where ph.id=$1 and not l.hidden`,
+              on l.id=ph.listing_id where ph.id=$1 and not l.hidden and not ${ownerBanned('l')}`,
               [photoId],
           )
         : { rows: [] };

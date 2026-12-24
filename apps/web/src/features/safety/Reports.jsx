@@ -12,6 +12,7 @@ import { useAction } from '../../shared/useAction.js';
 import Page from '../../shared/Page.jsx';
 import Panel from '../../shared/Panel.jsx';
 import ErrorNote from '../../shared/ErrorNote.jsx';
+import DeletePost from '../admin/DeletePost.jsx';
 
 export default function Reports() {
     const [revision, reload] = useState(0);
@@ -27,7 +28,7 @@ export default function Reports() {
             <Panel>
                 <Typography>
                     People report posts that look wrong or unsafe. Hide a post to take it off
-                    RoomFlare, or dismiss the report if the post is fine. Moderators do not read
+                    RoomFlare, delete it for good, or dismiss the report if the post is fine. Admins do not read
                     private chats.
                 </Typography>
                 <ErrorNote error={error || action.error} />
@@ -49,7 +50,7 @@ export default function Reports() {
                                 </Link>{' '}
                                 by {item.poster} · “{item.reason}” · reported by {item.reporter}
                             </Typography>
-                            <Stack direction="row" spacing={1}>
+                            <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap' }}>
                                 <Button
                                     variant="contained"
                                     disabled={action.busy}
@@ -65,6 +66,10 @@ export default function Reports() {
                                 >
                                     Dismiss
                                 </Button>
+                                <DeletePost
+                                    post={{ listingId: item.listing_id, personId: item.person_id }}
+                                    onDeleted={() => reload(revision + 1)}
+                                />
                             </Stack>
                         </Stack>
                     </React.Fragment>

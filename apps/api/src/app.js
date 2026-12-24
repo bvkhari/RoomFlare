@@ -8,6 +8,7 @@ import people from './features/people/routes.js';
 import requests from './features/people/requests.js';
 import { showPhoto } from './features/listings/photos.js';
 import safety from './features/safety/routes.js';
+import admin from './features/admin/routes.js';
 
 const app = express();
 app.use(express.json({ limit: '32kb' }));
@@ -20,6 +21,7 @@ app.use('/api/people', people);
 app.use('/api/requests', requests);
 app.get('/api/photos/:photoId', showPhoto);
 app.use('/api/safety', safety);
+app.use('/api/admin', admin);
 app.use('/api', (request, response) => response.status(404).json({ error: 'Page not found.' }));
 app.use((error, request, response, next) => {
     const status = error.status || 500;

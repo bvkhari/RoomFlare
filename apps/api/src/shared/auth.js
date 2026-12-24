@@ -26,6 +26,8 @@ export async function signedIn(request, response, next) {
     if (!id) return response.status(401).json({ error: 'Sign in again to continue.' });
     const { rows } = await database.query('select * from roomflare.profiles where id = $1', [id]);
     if (!rows.length) return response.status(403).json({ error: 'This account has no RoomFlare profile.' });
+    if (rows[0].banned)
+        return response.status(403).json({ error: 'An admin has banned this account.' });
     request.user = rows[0];
     next();
 }
@@ -34,7 +36,7 @@ export function requireRole(role) {
         if (request.user.role !== role)
             return response
                 .status(403)
-                .json({ error: 'This action needs a ' + role + ' account.' });
+                .json({ error: 'This action needs ' + (role === 'admin' ? 'an ' : 'a ') + role + ' account.' });
         next();
     };
 }

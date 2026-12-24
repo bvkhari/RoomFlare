@@ -39,7 +39,13 @@ export async function startSession(emailOrUsername, password) {
         throw new Error(
             error.code === 'invalid_credentials' ? 'Wrong email, username or password.' : error.message,
         );
-    sessionStorage.setItem('roomflare-profile', JSON.stringify(await api('/accounts/me')));
+    try {
+        sessionStorage.setItem('roomflare-profile', JSON.stringify(await api('/accounts/me')));
+    } catch (error) {
+        // A banned person has the right password but cannot come in, so do not keep the sign-in.
+        await client.auth.signOut({ scope: 'local' });
+        throw error;
+    }
     window.location.assign(nextPage(window.location.search, window.location.origin));
 }
 export async function endSession() {

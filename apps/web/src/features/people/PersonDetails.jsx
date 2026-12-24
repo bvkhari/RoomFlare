@@ -9,6 +9,7 @@ import Panel from '../../shared/Panel.jsx';
 import Chips from '../../shared/Chips.jsx';
 import { signInLink } from '../../shared/SignInFirst.jsx';
 import ReportPost from '../safety/ReportPost.jsx';
+import AdminTools from '../admin/AdminTools.jsx';
 import { currentUser } from '../accounts/session.js';
 import PersonFacts from './PersonFacts.jsx';
 import PersonHeading from './PersonHeading.jsx';
@@ -46,6 +47,9 @@ export default function PersonDetails() {
                     </Button>
                 )}
                 {visitor && <WantButtons person={person} />}
+                {user?.role === 'admin' && (
+                    <AdminTools post={{ personId: person.id }} ownerId={person.owner_id} ownerName={person.name} back="/people" />
+                )}
                 {mine && (
                     <Button component={RouterLink} to="/post/me" variant="outlined" color="secondary">
                         This is your post. Edit it.
